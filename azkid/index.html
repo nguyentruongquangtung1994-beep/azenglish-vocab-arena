@@ -60,6 +60,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .lbub.on{opacity:1;transform:scale(1)}
 .lbub:after{content:"";position:absolute;left:30px;bottom:-16px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
 .lbub b{color:var(--red)}
+.lbub .cc{font-size:40px;color:#241a12}
 @keyframes lBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
 @keyframes lTail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(11deg)}}
 @keyframes lHead{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
@@ -174,7 +175,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .emic.on{animation:none}
 .etx{display:flex;flex-direction:column;min-width:300px}
 .etx small{font-size:22px;color:#6b5c50;font-weight:700}
-.etx b{font-size:46px;line-height:1.05;color:#241a12}
+.etx b{font-size:46px;line-height:1.05;color:#241a12;white-space:nowrap}
 .etx .eh{font-size:24px;color:#1d6fa5;font-style:normal;font-weight:700}
 .eskip{flex:none}
 </style>
@@ -219,7 +220,8 @@ const A = {
     return new Promise(res => {
       const f = D.audio[t]; if (!f) { console.warn("thiếu âm thanh:", t); return res(); }
       this.stop(); const a = new Audio(AS(f)); this.cur = a; BGM.volume = .025; if (LU) LU.L.classList.add("talk");
-      a.onended = a.onerror = () => { if (this.cur === a) { BGM.volume = .09; if (LU) LU.L.classList.remove("talk"); } res(); }; a.play().catch(() => res());
+      if (LU) { clearTimeout(LU.t); LU.b.innerHTML = `<span class="cc">🔊 ${String(t).replace(/[<>]/g, "")}</span>`; LU.b.classList.add("on"); }
+      a.onended = a.onerror = () => { if (this.cur === a) { BGM.volume = .09; if (LU) { LU.L.classList.remove("talk"); const b = LU.b; LU.t = setTimeout(() => b.classList.remove("on"), 1500); } } res(); }; a.play().catch(() => res());
     });
   },
   stop() { if (this.cur) { this.cur.onended && this.cur.onended(); this.cur.pause(); this.cur = null; } },
@@ -264,7 +266,7 @@ let ctx = {on: false};
 function newCtx() {
   ctx.on = false; A.stop(); hideNext(); hideTurn();
   const c = {on: true, rej: []};
-  c.say = t => { if (!c.on) return Promise.reject(STOP); A.last = t; if (!ECHO_SKIP.has(t) && !D.praise.includes(t)) c.line = t; return A.play(t).then(() => { if (!c.on) throw STOP; }); };
+  c.say = t => { if (!c.on) return Promise.reject(STOP); A.last = t; if (!ECHO_SKIP.has(t) && !D.praise.includes(t)) { c.line = t; (c.lines = c.lines || []).push(t); } return A.play(t).then(() => { if (!c.on) throw STOP; }); };
   c.wait = ms => new Promise((r, j) => setTimeout(() => c.on ? r() : j(STOP), ms));
   c.next = (label = "Tiếp ▶") => new Promise((r, j) => { if (!c.on) return j(STOP); c.rej.push(j); showNext(label, () => { r(); }); });
   c.turn = async (ms = 4200) => {
@@ -281,8 +283,10 @@ function newCtx() {
   c.praise = async from => {
     award(from); confetti(...(from ? centerOf(from) : [800, 400])); const p = pick(D.praise);
     if (++c.streak % 3 === 0) { const b = el("div", "combo", `Super! ×${c.streak}`, stage); setTimeout(() => b.remove(), 1400); A.sfx("tada", .5); }
-    lsay(`<b>${p}</b>`, 1800, "hop"); const line = c.line; await c.say(p);
-    if (S.echo !== false && c.type !== "say" && line && line.split(" ").length <= 7) { await c.echo(line); c.echoed = true; setTimeout(() => c.echoed = false, 50); }
+    const q = (c.lines || []).find(l => /\?$/.test(l)), ans = c.line; c.lines = [];
+    const line = q && ans && q !== ans && !/\?$/.test(ans) ? q + " " + ans : ans;
+    lsay(`<b>${p}</b>`, 1800, "hop"); await c.say(p);
+    if (S.echo !== false && c.type !== "say" && line && line.split(" ").length <= 12) { await c.echo(line); c.echoed = true; setTimeout(() => c.echoed = false, 50); }
   };
   c.echo = (line, story) => echoUI(c, line, story);
   c.wrong = async e => { c.miss++; c.streak = 0; if (e) anim(e, "no"); A.sfx("pop_bubble", .6); lsay("Oops! <b>Try again!</b>", 1800, "sad"); };
@@ -872,7 +876,7 @@ async function echoUI(c, line, story) {
   if (!c.on) throw STOP;
   const all = echoWords(line), key = all.filter(w => !STOPW.has(w)), need = Math.max(1, Math.ceil(key.length * (story ? .4 : .5)));
   const bar = el("div", "echo pop-in", null, stage);
-  bar.innerHTML = `<button class="emic">🎤</button><div class="etx"><small>Bé nói theo nhé!</small><b>${line.replace(/[<>]/g, "")}</b><i class="eh">…</i></div><button class="tog eskip">Tiếp ▶</button>`;
+  bar.innerHTML = `<button class="emic">🎤</button><div class="etx"><small>Bé nói theo nhé!</small><b>${line.replace(/[<>]/g, "").replace(/\? /g, "?<br>")}</b><i class="eh">…</i></div><button class="tog eskip">Tiếp ▶</button>`;
   const mic = bar.querySelector(".emic"), eh = bar.querySelector(".eh");
   let skip = false, res; bar.querySelector(".eskip").onclick = () => { skip = true; VO.rec && VO.rec.retrieveFinalResult && VO.rec.retrieveFinalResult(); res && res(); };
   try {
@@ -885,7 +889,7 @@ async function echoUI(c, line, story) {
       const hw = heard.split(" "), n = key.filter(x => hw.includes(x)).length;
       if (n >= need) { eh.textContent = "✓ " + heard; bar.classList.add("good"); A.sfx("ding_correct", .55); confetti(800, 760, 50); lsay("<b>Great speaking!</b> 🎤", 1600, "dance"); await c.wait(1100); break; }
       eh.textContent = heard ? `Mình nghe: “${heard}” — bấm 🎤 nói lại` : "Chưa nghe rõ — bấm 🎤 nói lại";
-      lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) await A.play(line);
+      lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) for (const part of line.split(/(?<=\?) /)) await A.play(part);
     }
   } finally { bar.remove(); }
   return true;
