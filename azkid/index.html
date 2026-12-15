@@ -185,7 +185,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
   <button id="next">Tiếp ▶</button>
   <div id="turn"><img alt=""><span>Your turn!</span></div>
 </div></div>
-<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="data.js"></script>
+<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="assets-8.js"></script><script src="data.js"></script>
 <script>
 "use strict";
 const D = window.DATA, $ = s => document.querySelector(s), stage = $("#stage"), main = $("#main");
@@ -840,6 +840,77 @@ G.wheel = async (g, P, c) => {
     await c.next("Quay tiếp ▶");
   }
 };
+
+/* --- Nói theo hình: micro + Vosk (nhận giọng ngay trên máy, không gửi đi đâu) --- */
+const VO = {model: null, loading: null, stream: null, ac: null, rec: null, level: 0};
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function voskInit() {
+  if (!window.Vosk) await loadScript("https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js");
+  if (!VO.model) VO.model = await (VO.loading = VO.loading || Vosk.createModel(new URL("vosk/model.tar.gz", location.href).href, -1));
+  if (!VO.stream) {
+    VO.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, channelCount: 1}});
+    VO.ac = new AudioContext(); const src = VO.ac.createMediaStreamSource(VO.stream), node = VO.ac.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i += 8) m = Math.max(m, Math.abs(d[i])); VO.level = m; if (VO.rec) try { VO.rec.acceptWaveform(e.inputBuffer); } catch (er) {} };
+    src.connect(node); node.connect(VO.ac.destination); VO.node = node;
+  }
+  if (VO.ac.state === "suspended") await VO.ac.resume();
+}
+function voskListen(words, ms, onPartial) {
+  const rec = new VO.model.KaldiRecognizer(VO.ac.sampleRate, JSON.stringify([...words, "[unk]"]));
+  return new Promise(res => {
+    let done = false, to;
+    const fin = t => { if (done) return; done = true; VO.rec = null; clearTimeout(to); setTimeout(() => { try { rec.remove(); } catch (e) {} }, 800); res((t || "").replace(/\[unk\]/g, "").trim()); };
+    rec.on("partialresult", m => { const p = m.result.partial || ""; onPartial && onPartial(p.replace(/\[unk\]/g, "…")); if (words.some(w => p.split(" ").includes(w))) fin(p); });
+    rec.on("result", m => { if (m.result.text) fin(m.result.text); });
+    VO.rec = rec; to = setTimeout(() => { try { rec.retrieveFinalResult(); } catch (e) {} setTimeout(() => fin(""), 900); }, ms);
+  });
+}
+G.say = async (g, P, c) => {
+  const words = [...new Set(g.items.map(i => i.key))];
+  let mic = true;
+  const load = el("div", "intro", `<img src="${AS("img/e/1f3a4.webp")}"><h2>Đang mở bộ nghe…</h2><div class="tip">Lần đầu tải khoảng 40 MB (30–60 giây). Khi trình duyệt hỏi, bấm <b>Cho phép micro</b>.</div>`, P);
+  try { await voskInit(); } catch (e) { console.warn(e); mic = false; }
+  if (!c.on) throw STOP;
+  load.remove();
+  if (!mic) { const m = el("div", "hint", "⚠️ Chưa bật được micro → giáo viên nghe và bấm ✓ khi bé nói đúng", P); css(m, {top: "740px", fontSize: "24px"}); }
+  for (const it of shuffle(g.items)) {
+    [...P.children].forEach(x => x.classList.contains("hint") || x.remove());
+    const card = el("div", "card pop-in", null, P); css(card, {left: "560px", top: "20px", width: "480px", height: "400px"});
+    if (it.color) css(card, {background: it.color, borderRadius: "50%", width: "400px", left: "600px", border: "14px solid #fff"}); else im(it.img, "", card);
+    const heard = el("div", "cap", "", P); css(heard, {top: "440px", color: "#6b5c50", fontSize: "46px", display: "none"});
+    const row = el("div", "", null, P); css(row, {position: "absolute", left: 0, right: 0, top: "540px", display: "flex", justifyContent: "center", alignItems: "center", gap: "30px"});
+    await c.wait(300); await c.say(it.q);
+    let tries = 0, got = false;
+    while (!got) {
+      row.innerHTML = "";
+      const b = el("button", "", "🎤", row); b.id = "mic";
+      css(b, {width: "170px", height: "170px", borderRadius: "50%", fontSize: "84px", background: "#e0102b", color: "#fff", boxShadow: "0 10px 0 #8f0a1c, 0 0 0 0 rgba(224,16,43,.35)", transition: "box-shadow .08s"});
+      if (!mic) b.style.display = "none";
+      const lab = el("div", "", mic ? "Bấm micro<br>rồi nói to!" : "Bé nói to<br>giáo viên chấm", row); css(lab, {fontSize: "34px", fontWeight: 800, lineHeight: 1.1});
+      const mdl = el("button", "tog", "🔊 Nghe mẫu", row); mdl.onclick = () => A.play(it.model);
+      let ok, skip;
+      if (!mic) { ok = el("button", "big", "✓ Đúng", row); }
+      if (tries >= 2) skip = el("button", "big alt", "Tiếp ▶", row);
+      const act = await new Promise((res, rej) => { c.rej.push(rej); b.onclick = () => res("mic"); if (ok) ok.onclick = () => res("ok"); if (skip) skip.onclick = () => res("skip"); });
+      if (act === "skip") break;
+      if (act === "ok") { got = true; break; }
+      if (!mic) { await c.say(it.model); continue; }
+      A.stop(); lsay("I'm listening… 👂", 0); heard.style.display = "block"; heard.textContent = "…";
+      let live = true; (function meter() { if (!live) return; const v = Math.min(1, VO.level * 4); b.style.boxShadow = `0 10px 0 #8f0a1c, 0 0 0 ${10 + v * 60}px rgba(224,16,43,.3)`; requestAnimationFrame(meter); })();
+      const t = await voskListen(words, 5000, p => heard.textContent = p || "…");
+      live = false; if (!c.on) throw STOP;
+      if (t.split(" ").includes(it.key)) {
+        got = true; heard.textContent = it.cap; css(heard, {color: "#e0102b"}); A.sfx("ding_correct", .6);
+        await c.say(it.ok); await c.praise(card);
+      } else {
+        tries++; heard.textContent = t ? `Mình nghe: “${t}”` : "Chưa nghe rõ…"; await c.wrong(card);
+        await c.say("Good try! Listen."); await c.say(it.model);
+      }
+    }
+    await c.wait(500);
+  }
+};
+addEventListener("keydown", e => { if ((e.key === "m" || e.key === "M") && $("#mic")) $("#mic").click(); });
 
 /* --- lật thẻ tìm đôi --- */
 G.pairs = async (g, P, c) => {
