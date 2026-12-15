@@ -175,6 +175,8 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .emic.on{animation:none}
 .etx{display:flex;flex-direction:column;min-width:300px}
 .etx small{font-size:22px;color:#6b5c50;font-weight:700}
+.eln .hw{color:#1e7a4c}
+.eln .mw{color:#b9a993}
 .etx b{font-size:46px;line-height:1.05;color:#241a12;white-space:nowrap}
 .etx .eh{font-size:24px;color:#1d6fa5;font-style:normal;font-weight:700}
 .eskip{flex:none}
@@ -874,21 +876,27 @@ async function echoUI(c, line, story) {
   if (VO.fail || !navigator.mediaDevices) return false;
   try { await voskInit(); } catch (e) { VO.fail = true; return false; }
   if (!c.on) throw STOP;
-  const all = echoWords(line), key = all.filter(w => !STOPW.has(w)), need = Math.max(1, Math.ceil(key.length * (story ? .4 : .5)));
+  const all = echoWords(line), key = [...new Set(all.filter(w => !["a", "an", "the"].includes(w)))];
+  const toks = line.replace(/[<>]/g, "").split(/\s+/).map(t => ({t, w: echoWords(t)[0] || ""}));
+  const paint = hw => toks.map(o => `<span class="${!hw ? "" : hw.includes(o.w) ? "hw" : ["a", "an", "the"].includes(o.w) ? "" : "mw"}">${o.t}</span>${/\?$/.test(o.t) ? "<br>" : " "}`).join("");
   const bar = el("div", "echo pop-in", null, stage);
-  bar.innerHTML = `<button class="emic">🎤</button><div class="etx"><small>Bé nói theo nhé!</small><b>${line.replace(/[<>]/g, "").replace(/\? /g, "?<br>")}</b><i class="eh">…</i></div><button class="tog eskip">Tiếp ▶</button>`;
-  const mic = bar.querySelector(".emic"), eh = bar.querySelector(".eh");
-  let skip = false, res; bar.querySelector(".eskip").onclick = () => { skip = true; VO.rec && VO.rec.retrieveFinalResult && VO.rec.retrieveFinalResult(); res && res(); };
+  bar.innerHTML = `<button class="emic">🎤</button><div class="etx"><small>Bé nói theo nhé!</small><b class="eln">${paint()}</b><i class="eh">…</i></div><button class="tog eskip">Tiếp ▶</button>`;
+  const mic = bar.querySelector(".emic"), eh = bar.querySelector(".eh"), eln = bar.querySelector(".eln");
+  let skip = false, res; bar.querySelector(".eskip").onclick = () => { skip = true; VO.cancel = true; res && res(); };
   try {
     for (let k = 0; k < 2 && !skip; k++) {
       if (k) { await new Promise((r, j) => { res = r; c.rej.push(j); mic.onclick = () => r(); }); if (skip) break; }
       A.stop(); lsay("Your turn! 🎤", 0); mic.classList.add("on"); eh.textContent = "…";
       let live = true; (function meter() { if (!live) return; mic.style.boxShadow = `0 8px 0 #8f0a1c, 0 0 0 ${8 + Math.min(1, VO.level * 4) * 46}px rgba(224,16,43,.28)`; requestAnimationFrame(meter); })();
-      const heard = await voskListen([...new Set(all)], story ? 6000 : 4500, p => eh.textContent = p || "…", w => key.filter(x => w.includes(x)).length >= need);
+      const T = Math.min(14000, 3000 + all.length * 600);
+      const heard = await voskListenAll([...new Set(all)], T, p => { eh.textContent = p || "…"; eln.innerHTML = paint(p.split(" ")); }, key);
       live = false; mic.classList.remove("on"); mic.style.boxShadow = ""; if (!c.on) throw STOP; if (skip) break;
-      const hw = heard.split(" "), n = key.filter(x => hw.includes(x)).length;
-      if (n >= need) { eh.textContent = "✓ " + heard; bar.classList.add("good"); A.sfx("ding_correct", .55); confetti(800, 760, 50); lsay("<b>Great speaking!</b> 🎤", 1600, "dance"); await c.wait(1100); break; }
-      eh.textContent = heard ? `Mình nghe: “${heard}” — bấm 🎤 nói lại` : "Chưa nghe rõ — bấm 🎤 nói lại";
+      const hw = heard.split(" "), r = key.length ? key.filter(x => hw.includes(x)).length / key.length : 1;
+      eln.innerHTML = paint(hw);
+      if (r >= .8) { eh.textContent = "⭐⭐⭐ Đọc hay lắm!"; bar.classList.add("good"); A.sfx("ding_correct", .55); confetti(800, 760, 60); lsay("<b>Excellent!</b> 🎤", 1600, "dance"); await c.wait(1600); break; }
+      if (r >= .6 || (k === 1 && r >= .4)) { eh.textContent = "⭐⭐ Gần đúng rồi! Chữ xám là chữ bé chưa nói rõ"; bar.classList.add("good"); A.sfx("ting_sparkle", .5); lsay("<b>Good job!</b> Almost! 👍", 1800, "hop"); await c.wait(2200); break; }
+      if (k === 1) { eh.textContent = "Cố gắng lắm! Mình học tiếp nhé 💪"; lsay("<b>Good try!</b> 💪", 1600); await c.wait(1800); break; }
+      eh.textContent = heard ? "Bé đọc lại HẾT cả câu nhé — bấm 🎤" : "Chưa nghe rõ — bấm 🎤 đọc lại cả câu nhé";
       lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) for (const part of line.split(/(?<=\?) /)) await A.play(part);
     }
   } finally { bar.remove(); }
@@ -907,6 +915,25 @@ async function voskInit() {
     src.connect(node); node.connect(VO.ac.destination); VO.node = node;
   }
   if (VO.ac.state === "suspended") await VO.ac.resume();
+}
+function voskListenAll(words, ms, onPartial, keys) {
+  // nghe đến khi bé đọc HẾT câu: dừng khi đã nghe đủ từ chính rồi im 0,8 giây, hoặc đã nói rồi im 2,2 giây, hoặc hết giờ
+  const rec = new VO.model.KaldiRecognizer(VO.ac.sampleRate, JSON.stringify([...words, "[unk]"]));
+  return new Promise(res => {
+    let acc = "", part = "", last = Date.now(), spoke = false, done = false;
+    const clean = t => (t || "").replace(/\[unk\]/g, "").replace(/\s+/g, " ").trim();
+    const cur = () => clean(acc + " " + part);
+    const upd = () => { last = Date.now(); spoke = spoke || !!cur(); onPartial && onPartial(cur()); };
+    rec.on("partialresult", m => { const p = m.result.partial || ""; if (p !== part) { part = p; upd(); } });
+    rec.on("result", m => { acc += " " + (m.result.text || ""); part = ""; upd(); });
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      const w = cur().split(" "), full = keys.every(k => w.includes(k)), quiet = Date.now() - last;
+      if (Date.now() - t0 > ms || (full && quiet > 800) || (spoke && quiet > 2200) || VO.cancel) fin();
+    }, 150);
+    const fin = () => { if (done) return; done = true; clearInterval(iv); VO.rec = null; VO.cancel = false; try { rec.retrieveFinalResult(); } catch (e) {} setTimeout(() => { try { rec.remove(); } catch (e) {} }, 800); res(cur()); };
+    VO.rec = rec;
+  });
 }
 function voskListen(words, ms, onPartial, enough) {
   const rec = new VO.model.KaldiRecognizer(VO.ac.sampleRate, JSON.stringify([...words, "[unk]"]));
