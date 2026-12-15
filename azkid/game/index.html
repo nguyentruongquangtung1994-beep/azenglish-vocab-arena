@@ -379,7 +379,7 @@ function home() {
   const r = el("button", "tog", "↺ Xoá sao", o);
   r.onclick = () => { if (r.dataset.ask) { S.stars = 0; S.t = [0, 0]; S.u = {}; S.g = {}; save(); home(); } else { r.dataset.ask = 1; r.textContent = "Bấm lần nữa để xoá"; setTimeout(() => { delete r.dataset.ask; r.textContent = "↺ Xoá sao"; }, 3000); } };
   el("button", "tog", "⛶ Toàn màn hình", o).onclick = () => $("#bFull").click();
-  if (location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)) { const ar = el("a", "tog", "‹ Cổng AZKid", o); ar.href = "../"; ar.style.textDecoration = "none"; }
+  if (location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)) { const ar = el("a", "tog", "‹ AZ Arena", o); ar.href = "../../"; ar.style.textDecoration = "none"; }
 }
 function openUnit(u) {
   stopCtx(); curUnit = u; curGame = null; topbar(true, `${u.n} · ${u.name} · ${u.vi}`); main.innerHTML = "";
