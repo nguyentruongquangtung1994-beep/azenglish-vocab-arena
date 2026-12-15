@@ -168,6 +168,15 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .nav{position:absolute;top:270px;width:100px;height:100px;font-size:52px}
 .dots{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3}
 .dots i{width:20px;height:20px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--red)}
+.echo{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:22px;background:#fff;border:5px solid #f0e3cf;border-radius:999px;padding:12px 18px 12px 12px;box-shadow:0 14px 30px rgba(36,26,18,.18);max-width:1180px}
+.echo.good{border-color:#1e7a4c;background:#e3f5ea}
+.emic{width:104px;height:104px;flex:none;border-radius:50%;border:0;background:#e0102b;color:#fff;font-size:54px;cursor:pointer;box-shadow:0 8px 0 #8f0a1c;transition:box-shadow .08s}
+.emic.on{animation:none}
+.etx{display:flex;flex-direction:column;min-width:300px}
+.etx small{font-size:22px;color:#6b5c50;font-weight:700}
+.etx b{font-size:46px;line-height:1.05;color:#241a12}
+.etx .eh{font-size:24px;color:#1d6fa5;font-style:normal;font-weight:700}
+.eskip{flex:none}
 </style>
 </head>
 <body>
@@ -255,10 +264,15 @@ let ctx = {on: false};
 function newCtx() {
   ctx.on = false; A.stop(); hideNext(); hideTurn();
   const c = {on: true, rej: []};
-  c.say = t => { if (!c.on) return Promise.reject(STOP); A.last = t; return A.play(t).then(() => { if (!c.on) throw STOP; }); };
+  c.say = t => { if (!c.on) return Promise.reject(STOP); A.last = t; if (!ECHO_SKIP.has(t) && !D.praise.includes(t)) c.line = t; return A.play(t).then(() => { if (!c.on) throw STOP; }); };
   c.wait = ms => new Promise((r, j) => setTimeout(() => c.on ? r() : j(STOP), ms));
   c.next = (label = "Tiếp ▶") => new Promise((r, j) => { if (!c.on) return j(STOP); c.rej.push(j); showNext(label, () => { r(); }); });
-  c.turn = (ms = 4200) => new Promise((r, j) => {
+  c.turn = async (ms = 4200) => {
+    if (c.echoed) { c.echoed = false; return; }
+    if (S.echo !== false && c.line && await c.echo(c.line, true)) return;
+    return c.turn0(ms);
+  };
+  c.turn0 = (ms = 4200) => new Promise((r, j) => {
     if (!c.on) return j(STOP); c.rej.push(j); const t = $("#turn"); t.style.display = "flex"; A.play("Your turn!"); lsay("Your turn! 🎤", ms);
     let done = false; const fin = () => { if (done) return; done = true; hideTurn(); r(); };
     t.onclick = fin; setTimeout(fin, ms);
@@ -267,8 +281,10 @@ function newCtx() {
   c.praise = async from => {
     award(from); confetti(...(from ? centerOf(from) : [800, 400])); const p = pick(D.praise);
     if (++c.streak % 3 === 0) { const b = el("div", "combo", `Super! ×${c.streak}`, stage); setTimeout(() => b.remove(), 1400); A.sfx("tada", .5); }
-    lsay(`<b>${p}</b>`, 1800, "hop"); await c.say(p);
+    lsay(`<b>${p}</b>`, 1800, "hop"); const line = c.line; await c.say(p);
+    if (S.echo !== false && c.type !== "say" && line && line.split(" ").length <= 7) { await c.echo(line); c.echoed = true; setTimeout(() => c.echoed = false, 50); }
   };
+  c.echo = (line, story) => echoUI(c, line, story);
   c.wrong = async e => { c.miss++; c.streak = 0; if (e) anim(e, "no"); A.sfx("pop_bubble", .6); lsay("Oops! <b>Try again!</b>", 1800, "sad"); };
   return ctx = c;
 }
@@ -340,6 +356,8 @@ function home() {
   const o = el("div", "opts", null, main);
   const t = el("button", "tog" + (S.teams ? " on" : ""), S.teams ? "👥 Chơi 2 đội: BẬT" : "👥 Chơi 2 đội: TẮT", o);
   t.onclick = () => { S.teams = !S.teams; S.t = [0, 0]; S.turn = 0; save(); home(); };
+  const ec = el("button", "tog" + (S.echo !== false ? " on" : ""), S.echo !== false ? "🎤 Bé nói lại: BẬT" : "🎤 Bé nói lại: TẮT", o);
+  ec.onclick = () => { S.echo = S.echo === false; save(); home(); };
   const m = el("button", "tog" + (S.music ? " on" : ""), S.music ? "🎵 Nhạc: BẬT" : "🎵 Nhạc: TẮT", o);
   m.onclick = () => { S.music = !S.music; save(); bgm(); home(); };
   const r = el("button", "tog", "↺ Xoá sao", o);
@@ -394,7 +412,8 @@ function intro(g) {
 function start(g) {
   A.sfx("swoosh_up", .5); main.innerHTML = ""; const c = newCtx();
   const play = el("div", "", null, main); play.id = "play";
-  LU = lumina(main, 140, -8, 660);
+  LU = lumina(main, 140, -8, 660); c.type = g.type;
+  if (S.echo !== false && !VO.fail) voskInit().catch(e => { VO.fail = true; console.warn(e); });
   run(async () => { await G[g.type](g, play, c); if (c.on) finish(g, c); });
 }
 function finish(g, c) {
@@ -841,6 +860,36 @@ G.wheel = async (g, P, c) => {
   }
 };
 
+
+/* --- Bé nói lại (micro + Vosk) sau mỗi câu đúng --- */
+const ECHO_SKIP = new Set(["Try again!", "Your turn!", "Good try! Listen.", "Say it!", "Listen and say.", "Look!", "What comes next?"]);
+const STOPW = new Set("a an the is it it's its i i'm am are this that to and of my your he she he's she's".split(" "));
+function echoWords(line) { return line.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean); }
+async function echoUI(c, line, story) {
+  // trả true nếu đã làm phần nói lại (có micro), false nếu không có micro → dùng kiểu cũ
+  if (VO.fail || !navigator.mediaDevices) return false;
+  try { await voskInit(); } catch (e) { VO.fail = true; return false; }
+  if (!c.on) throw STOP;
+  const all = echoWords(line), key = all.filter(w => !STOPW.has(w)), need = Math.max(1, Math.ceil(key.length * (story ? .4 : .5)));
+  const bar = el("div", "echo pop-in", null, stage);
+  bar.innerHTML = `<button class="emic">🎤</button><div class="etx"><small>Bé nói theo nhé!</small><b>${line.replace(/[<>]/g, "")}</b><i class="eh">…</i></div><button class="tog eskip">Tiếp ▶</button>`;
+  const mic = bar.querySelector(".emic"), eh = bar.querySelector(".eh");
+  let skip = false, res; bar.querySelector(".eskip").onclick = () => { skip = true; VO.rec && VO.rec.retrieveFinalResult && VO.rec.retrieveFinalResult(); res && res(); };
+  try {
+    for (let k = 0; k < 2 && !skip; k++) {
+      if (k) { await new Promise((r, j) => { res = r; c.rej.push(j); mic.onclick = () => r(); }); if (skip) break; }
+      A.stop(); lsay("Your turn! 🎤", 0); mic.classList.add("on"); eh.textContent = "…";
+      let live = true; (function meter() { if (!live) return; mic.style.boxShadow = `0 8px 0 #8f0a1c, 0 0 0 ${8 + Math.min(1, VO.level * 4) * 46}px rgba(224,16,43,.28)`; requestAnimationFrame(meter); })();
+      const heard = await voskListen([...new Set(all)], story ? 6000 : 4500, p => eh.textContent = p || "…", w => key.filter(x => w.includes(x)).length >= need);
+      live = false; mic.classList.remove("on"); mic.style.boxShadow = ""; if (!c.on) throw STOP; if (skip) break;
+      const hw = heard.split(" "), n = key.filter(x => hw.includes(x)).length;
+      if (n >= need) { eh.textContent = "✓ " + heard; bar.classList.add("good"); A.sfx("ding_correct", .55); confetti(800, 760, 50); lsay("<b>Great speaking!</b> 🎤", 1600, "dance"); await c.wait(1100); break; }
+      eh.textContent = heard ? `Mình nghe: “${heard}” — bấm 🎤 nói lại` : "Chưa nghe rõ — bấm 🎤 nói lại";
+      lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) await A.play(line);
+    }
+  } finally { bar.remove(); }
+  return true;
+}
 /* --- Nói theo hình: micro + Vosk (nhận giọng ngay trên máy, không gửi đi đâu) --- */
 const VO = {model: null, loading: null, stream: null, ac: null, rec: null, level: 0};
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
@@ -855,12 +904,12 @@ async function voskInit() {
   }
   if (VO.ac.state === "suspended") await VO.ac.resume();
 }
-function voskListen(words, ms, onPartial) {
+function voskListen(words, ms, onPartial, enough) {
   const rec = new VO.model.KaldiRecognizer(VO.ac.sampleRate, JSON.stringify([...words, "[unk]"]));
   return new Promise(res => {
     let done = false, to;
     const fin = t => { if (done) return; done = true; VO.rec = null; clearTimeout(to); setTimeout(() => { try { rec.remove(); } catch (e) {} }, 800); res((t || "").replace(/\[unk\]/g, "").trim()); };
-    rec.on("partialresult", m => { const p = m.result.partial || ""; onPartial && onPartial(p.replace(/\[unk\]/g, "…")); if (words.some(w => p.split(" ").includes(w))) fin(p); });
+    rec.on("partialresult", m => { const p = m.result.partial || ""; onPartial && onPartial(p.replace(/\[unk\]/g, "…")); if (enough ? enough(p.split(" ")) : words.some(w => p.split(" ").includes(w))) fin(p); });
     rec.on("result", m => { if (m.result.text) fin(m.result.text); });
     VO.rec = rec; to = setTimeout(() => { try { rec.retrieveFinalResult(); } catch (e) {} setTimeout(() => fin(""), 900); }, ms);
   });
