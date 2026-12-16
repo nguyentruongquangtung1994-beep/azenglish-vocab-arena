@@ -242,6 +242,11 @@ const A = {
 let S; try { S = JSON.parse(localStorage.getItem("azkid-pp1")); } catch (e) {}
 if (!S) S = {teams: false, t: [0, 0], turn: 0, stars: 0, u: {}};
 const save = () => { try { localStorage.setItem("azkid-pp1", JSON.stringify(S)); } catch (e) {} };
+/* nối sổ liên lạc AZKid: mở game từ sổ liên lạc (?ma=…) → sao game tự gửi về cho cô và ba mẹ */
+const SLL = "https://script.google.com/macros/s/AKfycbx4tGm5scQ_xa5XhJknYncR793jbK-GQRUC373ZrzBuVdgyU4a0zg1iGaZLWXuqxCiLwA/exec";
+(() => { const m = new URLSearchParams(location.search).get("ma"); if (m && /^[A-Za-z0-9]{4,12}$/.test(m)) { try { localStorage.setItem("azkid-ma", m.toUpperCase()); } catch (e) {} try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} } })();
+function syncSLL() { let ma = null; try { ma = localStorage.getItem("azkid-ma"); } catch (e) {} if (!ma) return; clearTimeout(syncSLL.t);
+  syncSLL.t = setTimeout(() => { try { fetch(SLL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({t: "ph_game", code: ma, g: S.g || {}, stars: S.stars || 0})}).catch(() => {}); } catch (e) {} }, 1200); }
 let curUnit = null, curGame = null;
 function drawScore() {
   const sc = $("#score"); sc.innerHTML = "";
@@ -435,7 +440,7 @@ function start(g) {
 function finish(g, c) {
   hideNext(); main.querySelectorAll(".end").forEach(e => e.remove());
   const n = !c ? 3 : c.miss <= 1 ? 3 : c.miss <= 4 ? 2 : 1;
-  S.g[g.id] = Math.max(gstars(g), n); save();
+  S.g[g.id] = Math.max(gstars(g), n); save(); syncSLL();
   const e = el("div", "end", null, main);
   if (LU) { LU.L.remove(); LU.b.remove(); }
   LU = lumina(main, 300, 150, 330); lsay("<b>Hooray!</b> 🎉", 0, "dance");
