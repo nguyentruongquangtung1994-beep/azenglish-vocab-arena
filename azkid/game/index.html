@@ -94,6 +94,13 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .bar{height:18px;border-radius:999px;background:var(--paper3);margin:10px 24px 0;overflow:hidden;border:2px solid var(--line)}
 .bar i{display:block;height:100%;border-radius:999px}
 .uc .st{font-size:22px;font-weight:800;margin-top:4px}
+.many .hero{transform:scale(.58);transform-origin:0 0;right:auto;width:1480px}
+.many .units{top:278px;grid-template-columns:repeat(6,1fr);gap:16px}
+.many .uc{border-radius:22px;padding-bottom:10px}
+.many .uc .band{height:96px}.many .uc .band img{height:84px}
+.many .uc .u{font-size:17px;margin-top:4px}.many .uc .n{font-size:25px;line-height:1.05}.many .uc .vi{font-size:17px}
+.many .bar{height:12px;margin:6px 14px 0}.many .uc .st{font-size:18px}
+.many .opts{bottom:14px}.many .tog{font-size:20px;padding:4px 18px}
 .opts{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px}
 .tog{background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 26px;font-size:24px;font-weight:800;box-shadow:var(--sh2)}
 .tog.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -206,9 +213,10 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
   <button id="next">Tiếp ▶</button>
   <div id="turn"><img alt=""><span>Your turn!</span></div>
 </div></div>
-<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="assets-8.js"></script><script src="data.js"></script>
+<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="assets-8.js"></script><script src="assets-9.js"></script><script src="assets-10.js"></script><script src="assets-11.js"></script><script src="assets-12.js"></script><script src="assets-13.js"></script><script src="assets-14.js"></script><script src="assets-15.js"></script><script src="assets-16.js"></script><script src="assets-17.js"></script><script src="data.js"></script>
 <script>
 "use strict";
+const NUMW = ["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!", "Seven!", "Eight!", "Nine!", "Ten!"];
 const D = window.DATA, $ = s => document.querySelector(s), stage = $("#stage"), main = $("#main");
 const STOP = {stop: 1}, noop = () => {};
 let LU = null;
@@ -349,12 +357,14 @@ $("#bMusic").onclick = () => { S.music = !S.music; save(); bgm(); };
 S.g = S.g || {};
 const gstars = g => S.g[g.id] || 0;
 const ustars = u => u.games.reduce((s, g) => s + gstars(g), 0);
-const UCOL = {u1: ["#1e7a4c", "#e3f5ea"], u2: ["#1d6fa5", "#e2f1fb"], u3: ["#f0567c", "#fee6ec"], rv: ["#c47f0e", "#fbedd2"]};
+const UCOL = {u1: ["#1e7a4c", "#e3f5ea"], u2: ["#1d6fa5", "#e2f1fb"], u3: ["#f0567c", "#fee6ec"], rv: ["#c47f0e", "#fbedd2"],
+  u4: ["#7b3fbf", "#efe5fb"], u5: ["#e8710a", "#fdebd9"], u6: ["#0f8b8d", "#dcf3f2"], u7: ["#3949ab", "#e4e7f8"], u8: ["#d84315", "#fde3d8"], u9: ["#558b2f", "#ebf4dd"],
+  rv2: ["#c47f0e", "#fbedd2"], rv3: ["#c47f0e", "#fbedd2"]};
 const ucol = u => UCOL[u.id] || [u.color, "#fff"];
 const star3 = (n, big) => [0, 1, 2].map(i => `<span class="${i < n ? "" : "e"}">⭐</span>`).join("");
 
 function home() {
-  stopCtx(); curUnit = curGame = null; topbar(false); main.innerHTML = "";
+  stopCtx(); curUnit = curGame = null; topbar(false); main.innerHTML = ""; main.classList.toggle("many", D.units.length > 4);
   const h = el("div", "hero", null, main);
   el("div", "ring", null, h);
   LU = lumina(h, 250, 110, 0);
@@ -387,7 +397,7 @@ function home() {
   if (location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)) { const ar = el("a", "tog", "‹ AZ Arena", o); ar.href = "../../"; ar.style.textDecoration = "none"; }
 }
 function openUnit(u) {
-  stopCtx(); curUnit = u; curGame = null; topbar(true, `${u.n} · ${u.name} · ${u.vi}`); main.innerHTML = "";
+  main.classList.remove("many"); stopCtx(); curUnit = u; curGame = null; topbar(true, `${u.n} · ${u.name} · ${u.vi}`); main.innerHTML = "";
   const [c, bg] = ucol(u), map = el("div", "map", null, main);
   const items = [...u.games, {chest: 1}], per = 5, xs = [230, 515, 800, 1085, 1370], ys = [70, 315, 560];
   const pos = items.map((_, i) => { const r = Math.floor(i / per), k = i % per; return [r % 2 ? xs[per - 1 - k] : xs[k], ys[r] || 560]; });
@@ -423,6 +433,7 @@ function reward(u) {
   el("button", "big", "Về bản đồ", el("div", "row", null, e)).onclick = () => openUnit(u);
 }
 function intro(g) {
+  main.classList.remove("many");
   stopCtx(); curGame = g; topbar(true, g.title); main.innerHTML = "";
   const b = el("div", "intro pop-in", null, main);
   im(g.icon, "", b); el("h2", "", g.title, b); el("div", "en", g.en, b); el("div", "tip", "👩‍🏫 " + g.tip, b);
@@ -502,6 +513,10 @@ G.qa = async (g, P, c) => {
   }
 };
 
+const SHAPE = {circle: `<svg viewBox="0 0 100 100" width="80%"><circle cx="50" cy="50" r="44" fill="#1e88e5"/></svg>`,
+  square: `<svg viewBox="0 0 100 100" width="76%"><rect x="8" y="8" width="84" height="84" rx="4" fill="#fdd835"/></svg>`,
+  triangle: `<svg viewBox="0 0 100 100" width="84%"><path d="M50 6 L96 92 L4 92Z" fill="#e53935"/></svg>`,
+  rectangle: `<svg viewBox="0 0 100 100" width="90%"><rect x="2" y="26" width="96" height="48" rx="4" fill="#43a047"/></svg>`};
 /* --- nghe và chạm: cards | size | color | train --- */
 G.listen = async (g, P, c) => {
   const n = g.n || 3, R = g.rounds || g.items.length; let order = [];
@@ -524,7 +539,7 @@ G.listen = async (g, P, c) => {
       const sz = g.style === "size" ? (o.big ? 460 : 190) : cw;
       css(e, {left: (x0 + i * (cw + gap) + (cw - sz) / 2) + "px", top: (g.style === "train" ? 330 : 140 + (g.style === "size" ? (460 - sz) : 60)) + "px", width: sz + "px", height: sz + "px"});
       if (g.style === "train") { css(e, {borderRadius: "18px", border: "10px solid #c62828", top: "300px", height: (cw - 20) + "px"}); ["22%", "78%"].forEach(l => { const w = el("div", "", null, e); css(w, {position: "absolute", bottom: "-50px", left: l, width: "70px", height: "70px", marginLeft: "-35px", borderRadius: "50%", background: "#37474f", border: "10px solid #90a4ae"}); }); }
-      if (o.color) css(e, {background: o.color, borderRadius: "50%", border: "12px solid #fff"}); else im(o.img, "", e);
+      if (o.color) css(e, {background: o.color, borderRadius: "50%", border: "12px solid #fff"}); else if (o.shape) e.innerHTML = SHAPE[o.shape]; else im(o.img, "", e);
       e.onclick = () => choose(o, e);
       els.push(e);
     });
@@ -582,18 +597,20 @@ G.missing = async (g, P, c) => {
 G.count = async (g, P, c) => {
   for (const N of g.rounds) {
     P.innerHTML = ""; el("div", "ask", "👆 Let's count!", P);
-    const pos = shuffle([[250, 150], [650, 120], [1050, 160], [400, 380], [850, 400], [1200, 380], [150, 400]]).slice(0, N);
+    const many = N > 7, cs = many ? 170 : 220;
+    const pos = many ? shuffle([...Array(10)].map((_, i) => [170 + (i % 5) * 260 + (i / 5 | 0) * 60, 130 + (i / 5 | 0) * 240])).slice(0, N)
+      : shuffle([[250, 150], [650, 120], [1050, 160], [400, 380], [850, 400], [1200, 380], [150, 400]]).slice(0, N);
     let k = 0; const els = [];
     let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej);
     pos.forEach(([x, y], i) => {
-      const e = el("div", "card pop-in", null, P); css(e, {left: x + "px", top: y + "px", width: "220px", height: "220px", animationDelay: (i * .15) + "s"});
+      const e = el("div", "card pop-in", null, P); css(e, {left: x + "px", top: y + "px", width: cs + "px", height: cs + "px", animationDelay: (i * .15) + "s"});
       im(g.item || pick(g.pool), "", e); els.push(e);
       e.onclick = async () => { if (e.dataset.n) return; e.dataset.n = ++k; const b = el("div", "", k, e); css(b, {position: "absolute", top: "-26px", right: "-26px", width: "80px", height: "80px", borderRadius: "50%", background: "#e53935", color: "#fff", fontSize: "56px", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center"}); anim(e, "ok"); A.sfx("pop", .5);
-        try { await c.say(["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!", "Seven!"][k]); if (k === N) res(); } catch (er) { rej(er); } };
+        try { await c.say(NUMW[k]); if (k === N) res(); } catch (er) { rej(er); } };
     });
     await c.say("Let's count!"); await p; await c.wait(300);
     await c.say(g.ask);
-    const nums = shuffle([...new Set([N, Math.max(1, N - 1), N + 1].concat([1, 2, 3, 4, 5]))].slice(0, 3)).sort((a, b) => a - b);
+    const nums = [...new Set([N, Math.max(1, N - 1), N + 1])].sort((a, b) => a - b);
     let r2, j2; const p2 = new Promise((a, b) => { r2 = a; j2 = b; }); c.rej.push(j2); let busy = false;
     nums.forEach((v, i) => { const e = el("button", "card pop-in", `<span style="font-size:130px;font-weight:800;color:${["#e53935", "#1e88e5", "#43a047"][i]}">${v}</span>`, P); css(e, {left: (500 + i * 220) + "px", top: "640px", width: "180px", height: "150px", zIndex: 3});
       e.onclick = async () => { if (busy) return; busy = true; try { if (v === N) { anim(e, "ok"); await c.say(g.says[N]); await c.praise(e); r2(); } else { await c.wrong(e); await c.say("Try again!"); busy = false; } } catch (er) { j2(er); } }; });
@@ -610,12 +627,12 @@ G.feed = async (g, P, c) => {
     const bowl = el("div", "", null, P); css(bowl, {position: "absolute", left: "560px", top: "470px", width: "420px", height: "170px", background: "linear-gradient(#ffcc80,#fb8c00)", borderRadius: "0 0 210px 210px", boxShadow: "0 10px 0 rgba(0,0,0,.15)"});
     const cnt = el("div", "", "0", P); css(cnt, {position: "absolute", left: "560px", width: "420px", top: "660px", textAlign: "center", fontSize: "100px", fontWeight: 800, color: "#e53935"});
     let k = 0, res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < Math.max(6, ...g.rounds); i++) {
       const a = im(g.apple, "", P); a.style.pointerEvents = "auto"; css(a, {position: "absolute", left: (1080 + (i % 3) * 150) + "px", top: (150 + Math.floor(i / 3) * 190) + "px", width: "140px", cursor: "pointer", transition: "all .6s cubic-bezier(.4,1.4,.5,1)"});
       a.onclick = async () => { if (k >= N || a.dataset.in) return; a.dataset.in = 1; k++; css(a, {left: (590 + ((k - 1) % 5) * 70) + "px", top: (400 - Math.floor((k - 1) / 5) * 40) + "px", width: "110px"}); A.sfx("pop", .5); cnt.textContent = k;
-        try { await c.say(["", "One!", "Two!", "Three!", "Four!", "Five!"][k]); if (k === N) res(); } catch (er) { rej(er); } };
+        try { await c.say(NUMW[k]); if (k === N) res(); } catch (er) { rej(er); } };
     }
-    bub.textContent = g.asks[N].replace("please!", "please! 🍎"); await c.say(g.asks[N]);
+    bub.textContent = g.asks[N]; await c.say(g.asks[N]);
     await p; await c.wait(300); anim(bear, "ok"); await c.say(g.yum); await c.praise(bear); await c.wait(400);
   }
 };
@@ -688,6 +705,12 @@ const TOY = {
   teddy: `<circle class="f" cx="110" cy="80" r="45"/><circle class="f" cx="290" cy="80" r="45"/><ellipse class="f" cx="200" cy="270" rx="120" ry="110"/><circle class="f" cx="200" cy="140" r="100"/><ellipse class="f" cx="85" cy="250" rx="40" ry="60"/><ellipse class="f" cx="315" cy="250" rx="40" ry="60"/><ellipse class="f" cx="130" cy="360" rx="50" ry="35"/><ellipse class="f" cx="270" cy="360" rx="50" ry="35"/><ellipse cx="200" cy="170" rx="45" ry="35" fill="#fff" opacity=".7"/><circle cx="165" cy="125" r="12" fill="#222"/><circle cx="235" cy="125" r="12" fill="#222"/><ellipse cx="200" cy="160" rx="16" ry="11" fill="#222"/><path d="M180 185 Q200 200 220 185" stroke="#222" stroke-width="6" fill="none"/>`,
   doll: `<path class="f" d="M200 160 L330 370 L70 370 Z"/><circle cx="200" cy="110" r="70" fill="#ffe0c2" stroke="#333" stroke-width="5"/><path d="M130 100 Q140 30 200 35 Q260 30 270 100 Q255 60 200 62 Q145 60 130 100Z" fill="#8d4f26"/><circle cx="178" cy="110" r="8" fill="#222"/><circle cx="222" cy="110" r="8" fill="#222"/><path d="M185 140 Q200 152 215 140" stroke="#c2185b" stroke-width="6" fill="none"/><rect x="150" y="370" width="22" height="30" fill="#ffe0c2"/><rect x="228" y="370" width="22" height="30" fill="#ffe0c2"/><path class="f" d="M120 200 L60 260 M280 200 L340 260" stroke-width="26" stroke-linecap="round"/>`
 };
+Object.assign(TOY, {
+  tshirt: `<path class="f" d="M140 50 L60 90 L20 170 L85 195 L95 160 L95 370 L305 370 L305 160 L315 195 L380 170 L340 90 L260 50 Q200 95 140 50Z"/>`,
+  hat: `<path class="f" d="M70 300 Q70 110 200 100 Q330 110 330 300Z"/><rect class="f" x="45" y="290" width="310" height="70" rx="20"/><circle class="f" cx="200" cy="80" r="38"/>`,
+  dress: `<path class="f" d="M160 40 L240 40 L265 150 L350 370 L50 370 L135 150Z"/><path d="M135 150 L265 150" stroke="#333" stroke-width="6"/>`,
+  skirt: `<rect class="f" x="120" y="90" width="160" height="50" rx="10"/><path class="f" d="M120 140 L280 140 L360 340 L40 340Z"/>`,
+  socks: `<path class="f" d="M90 40 L170 40 L170 250 Q170 320 110 330 L40 330 Q20 290 70 270 L90 250Z"/><path class="f" d="M230 40 L310 40 L310 250 Q310 320 250 330 L180 330 Q160 290 210 270 L230 250Z"/>`});
 G.paint = async (g, P, c) => {
   const combos = shuffle(g.toys.flatMap(t => g.colors.map(col => [t, col]))).slice(0, g.rounds);
   for (const [t, col] of combos) {
@@ -743,22 +766,76 @@ G.pull = async (g, P, c) => {
 G.duck = async (g, P, c) => {
   P.innerHTML = ""; const bg = im(g.bg, "", P); css(bg, {position: "absolute", left: 0, top: "-84px", width: "1600px", height: "900px", objectFit: "cover"});
   const duck = im(g.duck, "", P); css(duck, {position: "absolute", left: "220px", top: "400px", width: "300px", transition: "all 1s"});
-  const face = el("div", "", "😢", P); css(face, {position: "absolute", left: "330px", top: "280px", fontSize: "80px", transition: "opacity .4s"});
-  const cap = el("div", "cap", "Duck is sad. Duck wants a friend.", P); css(cap, {top: "20px", fontSize: "44px", color: "#17345c"});
+  const face = el("div", "", "😢", P); let stay = 0; css(face, {position: "absolute", left: "330px", top: "280px", fontSize: "80px", transition: "opacity .4s"});
+  const cap = el("div", "cap", g.startCap || "Duck is sad. Duck wants a friend.", P); css(cap, {top: "20px", fontSize: "44px", color: "#17345c"});
   await c.say(g.start);
   for (const f of g.friends) {
     const fr = im(f.img, "", P); css(fr, {position: "absolute", left: "1700px", top: "390px", width: "300px", transition: "all 1.3s cubic-bezier(.3,1.2,.5,1)"});
     A.sfx("whoosh_soft", .5); await c.wait(50); css(fr, {left: "980px"}); await c.wait(1300); fr.classList.add("bob");
     cap.textContent = f.see.replace(".", " 👀"); await c.say(f.see);
-    const bub = el("div", "cap pop-in", `“Hello, ${f.name}.<br>Play with me, please.”`, P); css(bub, {top: "120px", left: "800px", fontSize: "46px", whiteSpace: "normal", width: "640px", textAlign: "center", color: "#e53935", lineHeight: "1.15"});
+    const bub = el("div", "cap pop-in", f.bub || `“Hello, ${f.name}.<br>Play with me, please.”`, P); css(bub, {top: "120px", left: "800px", fontSize: "46px", whiteSpace: "normal", width: "640px", textAlign: "center", color: "#e53935", lineHeight: "1.15"});
     await c.say(f.ask); await c.turn(5000); bub.remove();
-    await c.next(`Hỏi ${f.name} ▶`);
-    cap.textContent = f.res;
-    if (!f.ok) { css(fr, {left: "1750px", opacity: 0, transform: "rotate(20deg)"}); A.sfx("whoosh_fast", .5); await c.say(f.res); face.textContent = "😢"; await c.wait(700); fr.remove(); }
+    await c.next(`${g.askBtn || "Hỏi"} ${f.name} ▶`);
+    cap.textContent = [].concat(f.res).join(" ");
+    if (!f.ok && f.stay) { css(fr, {left: (160 + stay * 135) + "px", top: "690px", width: "125px", zIndex: 3}); stay++; A.sfx("whoosh_soft", .5); for (const t of [].concat(f.res)) await c.say(t); face.textContent = "😢"; await c.wait(500); }
+    else if (!f.ok) { css(fr, {left: "1750px", opacity: 0, transform: "rotate(20deg)"}); A.sfx("whoosh_fast", .5); await c.say(f.res); face.textContent = "😢"; await c.wait(700); fr.remove(); }
     else { face.textContent = "😍"; css(duck, {left: "620px"}); css(fr, {left: "880px"}); A.sfx("riser_3s", .3); await c.say(f.res);
       for (let i = 0; i < 4; i++) { anim(duck, "ok"); anim(fr, "ok"); confetti(800, 480, 40); await c.wait(500); } }
   }
-  cap.textContent = "Duck has a friend. Duck is happy! 💖"; await c.say(g.end); await c.praise(duck);
+  cap.textContent = g.endCap || "Duck has a friend. Duck is happy! 💖"; await c.say(g.end); await c.praise(duck);
+};
+
+/* --- trốn ở đâu: in / on / under (Unit 6) --- */
+G.where = async (g, P, c) => {
+  for (let r = 0; r < (g.rounds || 6); r++) {
+    P.innerHTML = ""; const an = g.animals[r % g.animals.length], spots = shuffle(g.spots), hide = pick(spots);
+    const ask = el("div", "ask", "🔎 " + an.ask.replace(/^Where's/, "Where's"), P);
+    const els = spots.map((s, i) => { const e = el("div", "pop-in", null, P); css(e, {position: "absolute", left: (130 + i * 470) + "px", top: "200px", width: "400px", height: "400px", cursor: "pointer"}); const ig = im(s.img, "", e); css(ig, {position: "absolute", left: 0, bottom: 0, width: "400px", height: "400px", objectFit: "contain", zIndex: 2}); return e; });
+    const pet = im(an.img, "", P); css(pet, {position: "absolute", width: "190px", opacity: 0, transition: "all .7s cubic-bezier(.3,1.5,.5,1)", zIndex: 1});
+    let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej); let busy = true;
+    els.forEach((e, i) => e.onclick = async () => { if (busy) return; busy = true; const s = spots[i];
+      try {
+        if (s === hide) {
+          const L = 130 + i * 470;
+          const at = {under: [L + 105, 425, 3], on: [L + 105, 185, 3], in: [L + 105, 215, 1]}[s.prep];
+          css(pet, {left: at[0] + "px", top: (at[1] + 120) + "px", zIndex: at[2]}); requestAnimationFrame(() => requestAnimationFrame(() => css(pet, {opacity: 1, top: at[1] + "px"})));
+          A.sfx("pop", .7); anim(e, "ok"); ask.textContent = "🎉 " + s.say; await c.wait(500); await c.say(s.say); await c.praise(e); res();
+        } else { anim(e, "shake"); A.sfx("pop_bubble", .5); await c.say(g.no); busy = false; }
+      } catch (er) { rej(er); } });
+    await c.wait(300); await c.say(an.ask); busy = false; await p;
+    if (r < (g.rounds || 6) - 1) await c.next();
+  }
+};
+
+/* --- rùa và thỏ chạy đua (Unit 8): trả lời đúng thì rùa bò lên --- */
+G.race = async (g, P, c) => {
+  const R = g.rounds || 6; let pos = 0, order = [];
+  const track = el("div", "", null, main); css(track, {position: "absolute", left: "160px", right: "40px", top: "100px", height: "220px", background: "linear-gradient(#f6c453,#e9a93a)", borderRadius: "26px", boxShadow: "inset 0 -10px 0 rgba(0,0,0,.08)", zIndex: 1});
+  const fin = el("div", "", "🏁", track); css(fin, {position: "absolute", right: "14px", top: "50px", fontSize: "100px"});
+  const tor = im(g.tortoise, "", track), hare = im(g.hare, "", track);
+  css(tor, {position: "absolute", left: "20px", top: "100px", width: "130px", transition: "left 1s cubic-bezier(.3,1.3,.5,1)"});
+  css(hare, {position: "absolute", left: "20px", top: "0px", width: "130px", transition: "left 2s ease-in, transform .5s"});
+  const cap = el("div", "cap", "", track); css(cap, {position: "absolute", left: "180px", top: "8px", fontSize: "34px", color: "#17345c", background: "rgba(255,255,255,.85)", borderRadius: "14px", padding: "2px 18px"});
+  const TW = 1400 - 180 - 150;
+  try {
+    cap.textContent = g.startCap; await c.say(g.start);
+    await c.say(g.go); css(hare, {left: (TW * .6) + "px"}); A.sfx("whoosh_fast", .6); await c.wait(2100);
+    css(hare, {transform: "rotate(80deg)"}); A.sfx("pop_bubble", .6); cap.textContent = g.fallCap; await c.say(g.fall);
+    for (let r = 0; r < R; r++) {
+      if (!order.length) order = shuffle(g.items);
+      const t = order.pop(); P.innerHTML = "";
+      const opts = shuffle([t, ...shuffle(g.items.filter(x => x !== t)).slice(0, 2)]);
+      let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej); let busy = true;
+      const els = opts.map((o, i) => { const e = el("div", "card pop-in", null, P); css(e, {left: (380 + i * 360) + "px", top: "380px", width: "300px", height: "300px"}); im(o.img, "", e);
+        e.onclick = async () => { if (busy) return; busy = true;
+          try { if (o === t) { anim(e, "ok"); A.sfx("ding_correct", .5); els.forEach(x => x !== e && x.classList.add("dim")); pos++; css(tor, {left: (20 + TW * pos / R) + "px"}); await c.say(t.after); await c.praise(e); res(); }
+          else { await c.wrong(e); await c.say("Try again!"); busy = false; await c.say(t.say); } } catch (er) { rej(er); } };
+        return e; });
+      cap.textContent = "🐢 " + pos + " / " + R;
+      await c.wait(300); await c.say(t.say); busy = false; await p; await c.wait(400);
+    }
+    cap.textContent = g.endCap; confetti(1300, 200, 160); A.sfx("tada", .6); await c.say(g.end); await c.wait(600);
+  } finally { track.remove(); }
 };
 
 /* --- cứu búp bê --- */
@@ -819,7 +896,7 @@ G.letterpic = async (g, P, c) => {
     css(b, {position: "absolute", left: x + "px", top: "820px", width: "200px", height: "200px", borderRadius: "50%", background: "rgba(255,255,255,.85)", border: "6px solid rgba(255,255,255,1)", boxShadow: "inset -14px -14px 30px rgba(120,180,255,.45)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: `transform ${dur}s linear`});
     let item;
     if (isL) { item = pick(L); const l = el("div", "", Math.random() < .5 ? item : item.toUpperCase(), b); css(l, {fontSize: "130px", fontWeight: 800, color: pick(cols), lineHeight: 1, marginTop: "-10px"}); }
-    else { item = pick(g.pics); const i2 = im(item.img, "", b); css(i2, {width: "130px", height: "130px", objectFit: "contain", borderRadius: "50%"}); }
+    else { item = pick(g.pics); if (item.txt) { const t2 = el("div", "", item.txt, b); css(t2, {fontSize: "120px", fontWeight: 800, color: "#455a64", lineHeight: 1, fontFamily: "Georgia,serif"}); } else { const i2 = im(item.img, "", b); css(i2, {width: "130px", height: "130px", objectFit: "contain", borderRadius: "50%"}); } }
     requestAnimationFrame(() => requestAnimationFrame(() => css(b, {transform: "translateY(-1000px)"})));
     setTimeout(() => b.remove(), dur * 1000);
     b.onclick = async () => { if (b.dataset.x) return; b.dataset.x = 1;
