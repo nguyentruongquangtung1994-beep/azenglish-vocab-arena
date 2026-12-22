@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>AZKid</title></head><body><script>
+/* Nhà mới kid.azenglish.vn/game/ mở trang này trong khung ẩn để lấy lại sao + tranh bé đã lưu ở tên miền cũ. Chỉ gửi cho đúng kid.azenglish.vn. */
+(function () {
+  var DICH = "https://kid.azenglish.vn", ls = {};
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(azkid-|azto-)/.test(k)) ls[k] = localStorage.getItem(k); } } catch (e) {}
+  function gui(tranh) { if (window.parent !== window) window.parent.postMessage({azkidChuyen: 1, ls: ls, tranh: tranh}, DICH); }
+  try {
+    var r = indexedDB.open("azkid-tomau", 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore("t"); };
+    r.onerror = function () { gui([]); };
+    r.onsuccess = function () {
+      var out = [];
+      try { var c = r.result.transaction("t").objectStore("t").openCursor(); c.onsuccess = function () { var x = c.result; if (x) { out.push([x.key, x.value]); x["continue"](); } else gui(out); }; c.onerror = function () { gui([]); }; } catch (e) { gui([]); }
+    };
+  } catch (e) { gui([]); }
+})();
+</script></body></html>
