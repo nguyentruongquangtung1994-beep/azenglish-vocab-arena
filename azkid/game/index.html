@@ -196,6 +196,10 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .pt #stage,.ph #stage,.rotd #stage{border-radius:0}
 .pt #main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .pt .many .hero,.pt .many.scr .hero{position:relative;left:44px;top:24px;height:430px;margin-bottom:-165px}
+.tmc{position:absolute;right:60px;top:64px;width:520px;height:172px;display:flex;align-items:center;gap:20px;padding:0 26px;border-radius:36px;border:4px solid #f3c23a;background:#fff0c4;box-shadow:0 7px 0 #f3c23a;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.tmc img{height:142px;width:120px;object-fit:contain}.tmc b{display:block;font-size:44px;line-height:1.1;font-weight:800}.tmc small{display:block;font-size:24px;font-weight:600;color:var(--soft)}.tm2{display:none}
+.pt .tmc{position:relative;right:auto;top:auto;display:flex;width:auto;margin:20px 34px 30px;height:190px;width:832px}.pt .tmc b{font-size:52px}.pt .tmc small{font-size:32px}
+.ph .tmc{display:none}.ph .tm2{display:inline-block;background:#fff0c4;border-color:#f3c23a}
 .pt .many .units{position:relative;left:0;right:0;top:0;margin:0 34px;grid-template-columns:1fr 1fr;gap:26px}
 .pt .many .uc{border-radius:34px;padding-bottom:20px}.pt .many .uc .band{height:170px}.pt .many .uc .band img{height:150px}
 .pt .many .uc .u{font-size:28px;margin-top:10px}.pt .many .uc .n{font-size:44px}.pt .many .uc .vi{font-size:28px}.pt .many .bar{height:18px;margin:10px 24px 0}.pt .many .uc .st{font-size:30px}
@@ -434,6 +438,7 @@ function home() {
   const total = D.units.reduce((s, u) => s + u.games.length, 0);
   el("div", "sub", `<div class="chip"><i>🎮</i>${total} game</div><div class="chip"><i>🎤</i>Nghe · Nói · Nhớ</div><div class="chip"><i>⭐</i>${D.units.reduce((s, u) => s + ustars(u), 0)} sao</div>`, h);
   setTimeout(() => lsay("Hello! Let's <b>play!</b>", 0), 500);
+  const tm = el("button", "tmc", `<img src="${AS("img/to/pippa.png")}" alt=""><span><b>🎨 Bé tô màu</b><small>40 tranh nhân vật, con vật</small></span>`, main); tm.onclick = () => { location.href = "to-mau.html"; };
   const U = el("div", "units", null, main);
   D.units.forEach(u => {
     const [c, bg] = ucol(u), n = ustars(u), need = u.games.length * 3;
@@ -445,6 +450,7 @@ function home() {
     b.onclick = () => { A.sfx("boing", .5); openUnit(u); };
   });
   const o = el("div", "opts", null, main);
+  const tm2 = el("button", "tog tm2", "🎨 Tô màu", o); tm2.onclick = () => { location.href = "to-mau.html"; };
   const t = el("button", "tog" + (S.teams ? " on" : ""), S.teams ? "👥 Chơi 2 đội: BẬT" : "👥 Chơi 2 đội: TẮT", o);
   t.onclick = () => { S.teams = !S.teams; S.t = [0, 0]; S.turn = 0; save(); home(); };
   const ec = el("button", "tog" + (echoOn() ? " on" : ""), echoOn() ? "🎤 Bé nói lại: BẬT" : "🎤 Bé nói lại: TẮT", o);
