@@ -2,13 +2,13 @@
 <html lang="vi">
 <head><script>window.VOSK_URL="../vosk/model.tar.gz";</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>AZKid · Game Pippa & Pop 1</title>
 <meta name="description" content="AZKid – 36 game tiếng Anh cho bé 5–8 tuổi theo Pippa & Pop 1 (Unit 1–3): nghe, nói, đếm, kể truyện cùng sư tử Lumina.">
 <meta name="claude:search" content="Bộ game lớp học tiếng Anh thiếu nhi chiếu TV cho Unit 1–3: trốn tìm, nghe và chạm, đếm, kể truyện tranh có lượt nói theo, tô màu, tô chữ, vòng quay ôn tập. Giao diện thị trấn hoạt hình nhiều màu, có giọng đọc và chế độ chơi 2 đội.">
 <style>
-@font-face{font-family:"Baloo 2";src:url(fonts/Baloo2.ttf) format("truetype");font-weight:400 800}
+@font-face{font-family:"Baloo 2";src:url(fonts/Baloo2.ttf) format("truetype");font-weight:400 800;font-display:swap}
 :root{--paper:#fffaf3;--paper3:#fdf3e4;--ink:#241a12;--soft:#6b5c50;--line:#f0e3cf;--line2:#e4d3b6;--red:#e0102b;--redk:#8f0a1c;
   --g:#1e7a4c;--gb:#e3f5ea;--b:#1d6fa5;--bb:#e2f1fb;--p:#f0567c;--pb:#fee6ec;--a:#c47f0e;--ab:#fbedd2;
   --sh:0 18px 36px -20px rgba(36,26,18,.35);--sh2:0 8px 0 rgba(36,26,18,.08)}
@@ -191,13 +191,30 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 .etx b{font-size:46px;line-height:1.05;color:#241a12;white-space:nowrap}
 .etx .eh{font-size:24px;color:#1d6fa5;font-style:normal;font-weight:700}
 .eskip{flex:none}
-#rot{display:none;position:fixed;left:0;right:0;top:0;z-index:999;background:#241a12;color:#fff;text-align:center;font:700 15px "Be Vietnam Pro",sans-serif;padding:10px 40px 10px 12px}
-#rot button{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font-size:20px}
-@media (orientation:portrait) and (max-width:900px){#rot.show{display:block}}
+/* ===== ĐIỆN THOẠI (22/12/2026) =====
+   .pt = cầm dọc, màn chọn bài: khung rộng 900, cuộn dọc · .ph = cầm ngang · .rotd = đang chơi mà cầm dọc: khung game tự xoay ngang cho to */
+.pt #stage,.ph #stage,.rotd #stage{border-radius:0}
+.pt #main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.pt .many .hero,.pt .many.scr .hero{position:relative;left:44px;top:24px;height:430px;margin-bottom:-165px}
+.pt .many .units{position:relative;left:0;right:0;top:0;margin:0 34px;grid-template-columns:1fr 1fr;gap:26px}
+.pt .many .uc{border-radius:34px;padding-bottom:20px}.pt .many .uc .band{height:170px}.pt .many .uc .band img{height:150px}
+.pt .many .uc .u{font-size:28px;margin-top:10px}.pt .many .uc .n{font-size:44px}.pt .many .uc .vi{font-size:28px}.pt .many .bar{height:18px;margin:10px 24px 0}.pt .many .uc .st{font-size:30px}
+.pt .many .opts{position:relative;bottom:auto;flex-wrap:wrap;padding:40px 30px 70px;gap:18px}.pt .many .tog{font-size:32px;padding:14px 32px}
+.pt #top{height:112px;border-radius:36px;top:14px}.pt .bigb{height:86px;font-size:34px;padding:0 24px}.pt .bigb.home{font-size:0;padding:0 22px;gap:0}.pt .bigb.home:before{content:"🏠";font-size:44px}
+.pt #gtitle{font-size:36px;white-space:normal;line-height:1.1;max-height:84px}.pt #bReplay,.pt #bFull,.pt #bMusic{display:none}
+.pt .map{top:140px;bottom:auto}.pt .stn{width:276px;margin-left:-138px}.pt .stn .o{width:176px;height:176px}.pt .stn .o img{width:118px;height:118px}.pt .stn b{font-size:32px}.pt .stn .ss{font-size:36px}.pt .stn .num{width:62px;height:62px;font-size:34px}
+.ph .many .hero{display:none}.ph .many .units{top:22px;left:24px;right:24px;gap:18px}.ph .many .uc .band{height:170px}.ph .many .uc .band img{height:150px}
+.ph .many .uc .u{font-size:28px}.ph .many .uc .n{font-size:31px}.ph .many .uc .vi{font-size:27px}.ph .many .uc .st{font-size:28px}.ph .many .tog{font-size:28px;padding:10px 26px}
+.ph .stn b{font-size:29px;line-height:1}.ph .stn{width:270px;margin-left:-135px}
+.ph #top,.rotd #top{height:80px;top:6px}.ph .bigb,.rotd .bigb{height:68px;font-size:30px}.ph .ib,.rotd .ib{width:66px;height:66px;font-size:32px}.ph #bFull,.rotd #bFull{display:none}
+.ph .intro .tip,.rotd .intro .tip{font-size:31px}
+.xoay{display:none;margin:0 auto 16px;font-size:32px;font-weight:800;color:var(--b);background:var(--bb);border-radius:999px;padding:6px 30px;width:max-content}
+.rotd .xoay{display:block}.xoay i{display:inline-block;font-style:normal;animation:xoay 2.2s ease-in-out infinite}
+@keyframes xoay{0%,25%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
+.big.wait{opacity:.75}
 </style>
 </head>
 <body>
-<div id="rot" class="show">📱↻ Xoay ngang điện thoại / iPad để chơi to và dễ bấm hơn<button onclick="this.parentNode.classList.remove('show')">✕</button></div>
 <div id="wrap"><div id="stage">
   <div id="top" style="display:none">
     <button class="bigb" id="bBack" title="Quay lại (Esc)">⬅ Quay lại</button>
@@ -213,7 +230,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
   <button id="next">Tiếp ▶</button>
   <div id="turn"><img alt=""><span>Your turn!</span></div>
 </div></div>
-<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="assets-8.js"></script><script src="assets-9.js"></script><script src="assets-10.js"></script><script src="assets-11.js"></script><script src="assets-12.js"></script><script src="assets-13.js"></script><script src="assets-14.js"></script><script src="assets-15.js"></script><script src="assets-16.js"></script><script src="assets-17.js"></script><script src="data.js"></script>
+<script src="data.js"></script>
 <script>
 "use strict";
 const NUMW = ["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!", "Seven!", "Eight!", "Nine!", "Ten!"];
@@ -221,8 +238,19 @@ const D = window.DATA, $ = s => document.querySelector(s), stage = $("#stage"), 
 const STOP = {stop: 1}, noop = () => {};
 let LU = null;
 /* ---------- khung co giãn ---------- */
-function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `scale(${s})`; }
-addEventListener("resize", fit); fit();
+const PHONE = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 600; // điện thoại: không tự tải gói micro 40 MB
+let MENU = true, K = 1, ROT = false, MODE = "";
+function fit() {
+  const W = innerWidth, H = innerHeight, por = W < H, R = document.documentElement.classList; let w = 1600, h = 900; ROT = por && !MENU;
+  if (por && MENU) { w = 900; h = Math.round(900 * H / W); K = W / 900; } else K = ROT ? Math.min(H / 1600, W / 900) : Math.min(W / 1600, H / 900);
+  R.toggle("pt", por && MENU); R.toggle("rotd", ROT); R.toggle("ph", !por && H <= 560);
+  css(stage, {width: w + "px", height: h + "px", transform: `${ROT ? "rotate(90deg) " : ""}scale(${K})`});
+  const m = por && MENU ? "pt" : "ls"; if (MODE && m !== MODE && MENU) { MODE = m; curUnit ? openUnit(curUnit) : home(); } MODE = m;
+}
+function menu(on) { MENU = on; fit(); window.scrollTo(0, 0); main.scrollTop = 0; }
+/* toạ độ màn hình → toạ độ trong khung game (đúng cả khi khung đang xoay 90°) */
+function toStage(x, y) { const b = stage.getBoundingClientRect(), dx = (x - b.left - b.width / 2) / K, dy = (y - b.top - b.height / 2) / K; return ROT ? [800 + dy, 450 - dx] : [stage.offsetWidth / 2 + dx, stage.offsetHeight / 2 + dy]; }
+addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 250)); setTimeout(fit);
 /* ---------- tiện ích ---------- */
 function el(tag, cls, html, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
 const AS = p => (window.ASSET && ASSET[p]) || p;
@@ -233,19 +261,50 @@ const pick = a => a[Math.random() * a.length | 0];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function anim(e, c) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }
 /* ---------- âm thanh ---------- */
+const VOX = new Audio(); VOX.preload = "auto";
+const SX = {ac: null, buf: {}};
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlock() {
+  if (!SX.ac) { try { SX.ac = new (window.AudioContext || window.webkitAudioContext)(); SX.ac.onstatechange = noop; } catch (e) {}
+    if (!A.cur) { VOX.src = SILENT; VOX.play().catch(noop); }
+    ["click", "pop", "boing", "ding_correct", "ting_sparkle", "pop_bubble", "tada", "star", "swoosh_up", "clap"].forEach(loadSfx); bgmGain(); }
+  if (SX.ac && SX.ac.state !== "running") SX.ac.resume().catch(noop);
+  if (S.music && BGM.paused && !document.hidden) BGM.play().catch(noop);
+}
+["touchend", "click"].forEach(t => addEventListener(t, unlock, {capture: true, passive: true}));
+function loadSfx(n) { if (SX.buf[n] || !SX.ac) return; SX.buf[n] = 1; fetch(AS(`sfx/${n}.mp3`)).then(r => r.arrayBuffer()).then(b => new Promise((y, z) => { const d = SX.ac.decodeAudioData(b, y, z); d && d.catch && d.catch(noop); })).then(b => { SX.buf[n] = b; }).catch(() => { SX.buf[n] = 2; }); }
 const A = {
   cur: null, last: null, mute: false,
   play(t) {
     return new Promise(res => {
       const f = D.audio[t]; if (!f) { console.warn("thiếu âm thanh:", t); return res(); }
-      this.stop(); const a = new Audio(AS(f)); this.cur = a; BGM.volume = .025; if (LU) LU.L.classList.add("talk");
+      this.stop(); let done = false; const me = {}; this.cur = me; duck(true); if (LU) LU.L.classList.add("talk");
       if (LU) { clearTimeout(LU.t); LU.b.innerHTML = `<span class="cc">🔊 ${String(t).replace(/[<>]/g, "")}</span>`; LU.b.classList.add("on"); }
-      a.onended = a.onerror = () => { if (this.cur === a) { BGM.volume = .09; if (LU) { LU.L.classList.remove("talk"); const b = LU.b; LU.t = setTimeout(() => b.classList.remove("on"), 1500); } } res(); }; a.play().catch(() => res());
+      const fin = me.fin = () => { if (done) return; done = true; clearTimeout(wd); if (this.cur === me) { this.cur = null; duck(false); if (LU) { LU.L.classList.remove("talk"); const b = LU.b; LU.t = setTimeout(() => b.classList.remove("on"), 1500); } } res(); };
+      const wd = setTimeout(fin, 20000); // mạng đứt giữa chừng: vẫn cho chơi tiếp
+      VOX.onended = VOX.onerror = fin; VOX.src = AS(f); VOX.play().catch(e => { if (this.cur === me) setTimeout(fin, e && e.name === "NotAllowedError" ? 1000 : 0); });
     });
   },
-  stop() { if (this.cur) { this.cur.onended && this.cur.onended(); this.cur.pause(); this.cur = null; } },
-  sfx(n, v = .6) { const a = new Audio(AS(`sfx/${n}.mp3`)); a.volume = v; a.play().catch(noop); }
+  stop() { const c = this.cur; if (c) { VOX.onended = VOX.onerror = null; VOX.pause(); c.fin(); } },
+  sfx(n, v = .6) {
+    const b = SX.buf[n];
+    if (SX.ac && SX.ac.state === "running" && b && b.duration) { const s = SX.ac.createBufferSource(), g = SX.ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(SX.ac.destination); s.start(); return; }
+    loadSfx(n); const a = new Audio(AS(`sfx/${n}.mp3`)); a.volume = v; a.play().catch(noop);
+  }
 };
+/* tải sẵn hình + tiếng của đúng game sắp chơi, giữ trong máy để bấm là có ngay */
+const PRE = {};
+function pre(f) {
+  if (PRE[f] || (window.ASSET && ASSET[f])) return PRE[f] || Promise.resolve();
+  if (!/^http/.test(location.protocol)) return PRE[f] = Promise.resolve();
+  if (!/\.mp3$/.test(f)) return PRE[f] = new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = f; PRE["#" + f] = i; });
+  return PRE[f] = fetch(f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { (window.ASSET = window.ASSET || {})[f] = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"})); }).catch(() => { delete PRE[f]; });
+}
+function preGame(g) {
+  const fs = new Set(); const walk = v => { if (typeof v === "string") { if (/^(img|audio)\//.test(v)) fs.add(v); if (D.audio[v]) fs.add(D.audio[v]); } else if (v && typeof v === "object") for (const k in v) { if (D.audio[k]) fs.add(D.audio[k]); walk(v[k]); } };
+  walk(g); const main = [...fs]; ["Your turn!", "Try again!", "Hooray!", ...D.praise].forEach(t => D.audio[t] && fs.add(D.audio[t]));
+  const all = Promise.all(main.map(pre)); all.then(() => [...fs].forEach(pre)); return all;
+}
 /* ---------- điểm, đội ---------- */
 let S; try { S = JSON.parse(localStorage.getItem("azkid-pp1")); } catch (e) {}
 if (!S) S = {teams: false, t: [0, 0], turn: 0, stars: 0, u: {}};
@@ -267,12 +326,11 @@ function award(from) {
   if (S.teams) S.t[S.turn]++; else S.stars++;
   if (curUnit) S.u[curUnit.id] = (S.u[curUnit.id] || 0) + 1;
   save();
-  const st = im("img/e/2b50.webp", "fly", stage), r = from ? from.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
-  const sb = stage.getBoundingClientRect(), k = sb.width / 1600;
-  css(st, {left: ((r.left + r.width / 2 - sb.left) / k - 45) + "px", top: ((r.top + r.height / 2 - sb.top) / k - 45) + "px"});
+  const st = im("img/e/2b50.webp", "fly", stage), [x0, y0] = from ? centerOf(from) : [800, 450];
+  css(st, {left: (x0 - 45) + "px", top: (y0 - 45) + "px"});
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const t = tgt ? tgt.getBoundingClientRect() : {left: sb.right - 100, top: sb.top};
-    css(st, {left: ((t.left - sb.left) / k) + "px", top: ((t.top - sb.top) / k) + "px", width: "50px", height: "50px"});
+    const [x1, y1] = tgt ? centerOf(tgt) : [1500, 40];
+    css(st, {left: (x1 - 25) + "px", top: (y1 - 25) + "px", width: "50px", height: "50px"});
   }));
   setTimeout(() => { st.remove(); drawScore(); }, 950);
 }
@@ -284,7 +342,7 @@ function confetti(x = 800, y = 400, n = 90) {
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 12; parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 8, r: 6 + Math.random() * 8, c: pick(cols), life: 70 + Math.random() * 40, rot: Math.random() * 6}); }
 }
 (function loop() { fg.clearRect(0, 0, 1600, 900); parts = parts.filter(p => p.life-- > 0); for (const p of parts) { p.vy += .45; p.x += p.vx; p.y += p.vy; p.vx *= .98; p.rot += .2; fg.save(); fg.translate(p.x, p.y); fg.rotate(p.rot); fg.fillStyle = p.c; fg.globalAlpha = Math.min(1, p.life / 30); fg.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .66); fg.restore(); } requestAnimationFrame(loop); })();
-function centerOf(e) { const sb = stage.getBoundingClientRect(), k = sb.width / 1600, r = e.getBoundingClientRect(); return [(r.left + r.width / 2 - sb.left) / k, (r.top + r.height / 2 - sb.top) / k]; }
+function centerOf(e) { const r = e.getBoundingClientRect(); return toStage(r.left + r.width / 2, r.top + r.height / 2); }
 /* ---------- phiên chơi (dừng an toàn khi thoát) ---------- */
 let ctx = {on: false};
 function newCtx() {
@@ -295,7 +353,7 @@ function newCtx() {
   c.next = (label = "Tiếp ▶") => new Promise((r, j) => { if (!c.on) return j(STOP); c.rej.push(j); showNext(label, () => { r(); }); });
   c.turn = async (ms = 4200) => {
     if (c.echoed) { c.echoed = false; return; }
-    if (S.echo !== false && c.line && await c.echo(c.line, true)) return;
+    if (echoOn() && c.line && await c.echo(c.line, true)) return;
     return c.turn0(ms);
   };
   c.turn0 = (ms = 4200) => new Promise((r, j) => {
@@ -310,7 +368,7 @@ function newCtx() {
     const q = (c.lines || []).find(l => /\?$/.test(l)), ans = c.line; c.lines = [];
     const line = q && ans && q !== ans && !/\?$/.test(ans) ? q + " " + ans : ans;
     lsay(`<b>${p}</b>`, 1800, "hop"); await c.say(p);
-    if (S.echo !== false && c.type !== "say" && line && line.split(" ").length <= 12) { await c.echo(line); c.echoed = true; setTimeout(() => c.echoed = false, 50); }
+    if (echoOn() && c.type !== "say" && line && line.split(" ").length <= 12) { await c.echo(line); c.echoed = true; setTimeout(() => c.echoed = false, 50); }
   };
   c.echo = (line, story) => echoUI(c, line, story);
   c.wrong = async e => { c.miss++; c.streak = 0; if (e) anim(e, "no"); A.sfx("pop_bubble", .6); lsay("Oops! <b>Try again!</b>", 1800, "sad"); };
@@ -328,7 +386,7 @@ function topbar(show, title) { $("#top").style.display = show ? "flex" : "none";
 $("#bHome").onclick = () => { A.sfx("click", .4); stopCtx(); curGame = null; home(); };
 $("#bBack").onclick = () => { A.sfx("click", .4); stopCtx(); curGame ? openUnit(curUnit) : home(); };
 $("#bReplay").onclick = () => { if (A.last) A.play(A.last); };
-$("#bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(noop); };
+$("#bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen().catch(noop) : 0); };
 addEventListener("keydown", e => {
   if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { if ($("#next").style.display === "block") { e.preventDefault(); $("#next").click(); } else if ($("#turn").style.display === "flex") $("#turn").click(); }
   if (e.key === "r" || e.key === "R") $("#bReplay").click();
@@ -348,10 +406,12 @@ function lsay(html, ms = 2200, mood) {
   if (mood) { LU.L.classList.remove("hop", "sad", "dance"); void LU.L.offsetWidth; LU.L.classList.add(mood); if (mood !== "dance") setTimeout(() => LU && LU.L.classList.remove(mood), 1300); }
 }
 /* ---------- nhạc nền ---------- */
-const BGM = new Audio(AS("music/bg.mp3")); BGM.loop = true; BGM.volume = .09;
+const BGM = new Audio(); BGM.preload = "none"; BGM.src = AS("music/bg.mp3"); BGM.loop = true; BGM.volume = .09;
+let BG = null; function duck(on) { const v = on ? .025 : .09; if (BG) BG.gain.value = v; else BGM.volume = v; }
+function bgmGain() { if (BG || !SX.ac || Math.abs(BGM.volume - .09) < .02) return; try { BG = SX.ac.createGain(); BG.gain.value = .09; SX.ac.createMediaElementSource(BGM).connect(BG); BG.connect(SX.ac.destination); } catch (e) { BG = null; } } // iPhone không cho chỉnh volume → đi qua bộ khuếch đại
+document.addEventListener("visibilitychange", () => { if (document.hidden) { BGM.pause(); A.stop(); } else if (S.music && SX.ac) BGM.play().catch(noop); });
 if (S.music === undefined) S.music = true;
 function bgm() { if (S.music) BGM.play().catch(noop); else BGM.pause(); const b = $("#bMusic"); if (b) b.classList.toggle("off", !S.music); }
-addEventListener("pointerdown", () => { if (S.music && BGM.paused) BGM.play().catch(noop); }, {once: true});
 $("#bMusic").onclick = () => { S.music = !S.music; save(); bgm(); };
 /* ---------- sao từng game ---------- */
 S.g = S.g || {};
@@ -364,7 +424,7 @@ const ucol = u => UCOL[u.id] || [u.color, "#fff"];
 const star3 = (n, big) => [0, 1, 2].map(i => `<span class="${i < n ? "" : "e"}">⭐</span>`).join("");
 
 function home() {
-  stopCtx(); curUnit = curGame = null; topbar(false); main.innerHTML = ""; main.classList.toggle("many", D.units.length > 4);
+  stopCtx(); curUnit = curGame = null; menu(true); topbar(false); main.innerHTML = ""; main.classList.toggle("many", D.units.length > 4);
   const h = el("div", "hero", null, main);
   el("div", "ring", null, h);
   LU = lumina(h, 250, 110, 0);
@@ -387,22 +447,23 @@ function home() {
   const o = el("div", "opts", null, main);
   const t = el("button", "tog" + (S.teams ? " on" : ""), S.teams ? "👥 Chơi 2 đội: BẬT" : "👥 Chơi 2 đội: TẮT", o);
   t.onclick = () => { S.teams = !S.teams; S.t = [0, 0]; S.turn = 0; save(); home(); };
-  const ec = el("button", "tog" + (S.echo !== false ? " on" : ""), S.echo !== false ? "🎤 Bé nói lại: BẬT" : "🎤 Bé nói lại: TẮT", o);
-  ec.onclick = () => { S.echo = S.echo === false; save(); home(); };
+  const ec = el("button", "tog" + (echoOn() ? " on" : ""), echoOn() ? "🎤 Bé nói lại: BẬT" : "🎤 Bé nói lại: TẮT", o);
+  ec.onclick = () => { if (PHONE && !echoOn() && !ec.dataset.ask) { ec.dataset.ask = 1; ec.textContent = "🎤 Tải 40 MB, nên dùng Wi-Fi. Bấm lần nữa để bật"; return; } S.echo = !echoOn(); save(); home(); };
   const m = el("button", "tog" + (S.music ? " on" : ""), S.music ? "🎵 Nhạc: BẬT" : "🎵 Nhạc: TẮT", o);
   m.onclick = () => { S.music = !S.music; save(); bgm(); home(); };
   const r = el("button", "tog", "↺ Xoá sao", o);
   r.onclick = () => { if (r.dataset.ask) { S.stars = 0; S.t = [0, 0]; S.u = {}; S.g = {}; save(); home(); } else { r.dataset.ask = 1; r.textContent = "Bấm lần nữa để xoá"; setTimeout(() => { delete r.dataset.ask; r.textContent = "↺ Xoá sao"; }, 3000); } };
-  el("button", "tog", "⛶ Toàn màn hình", o).onclick = () => $("#bFull").click();
+  if (document.fullscreenEnabled && !PHONE) el("button", "tog", "⛶ Toàn màn hình", o).onclick = () => $("#bFull").click();
   if (location.protocol.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)) { const ar = el("a", "tog", "‹ AZ Arena", o); ar.href = "../../"; ar.style.textDecoration = "none"; }
 }
 function openUnit(u) {
-  main.classList.remove("many"); stopCtx(); curUnit = u; curGame = null; topbar(true, `${u.n} · ${u.name} · ${u.vi}`); main.innerHTML = "";
+  main.classList.remove("many"); stopCtx(); curUnit = u; curGame = null; menu(true); const PT = MODE === "pt"; topbar(true, PT ? `${u.n} · ${u.name}` : `${u.n} · ${u.name} · ${u.vi}`); main.innerHTML = "";
   const [c, bg] = ucol(u), map = el("div", "map", null, main);
-  const items = [...u.games, {chest: 1}], per = 5, xs = [230, 515, 800, 1085, 1370], ys = [70, 315, 560];
+  const items = [...u.games, {chest: 1}], per = PT ? 3 : 5, xs = PT ? [165, 450, 735] : [230, 515, 800, 1085, 1370], ys = PT ? [30, 360, 690, 1020, 1350] : [70, 315, 560];
   const pos = items.map((_, i) => { const r = Math.floor(i / per), k = i % per; return [r % 2 ? xs[per - 1 - k] : xs[k], ys[r] || 560]; });
-  const path = pos.map(([x, y], i) => (i ? "L" : "M") + x + " " + (y + 65)).join(" ");
-  map.innerHTML = `<svg viewBox="0 0 1600 810"><path d="${path}" fill="none" stroke="${bg}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="4 22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const path = pos.map(([x, y], i) => (i ? "L" : "M") + x + " " + (y + (PT ? 88 : 65))).join(" ");
+  const mh = PT ? ys[Math.floor((items.length - 1) / per)] + 340 : 810; if (PT) map.style.height = mh + "px";
+  map.innerHTML = `<svg viewBox="0 0 ${PT ? 900 : 1600} ${mh}"><path d="${path}" fill="none" stroke="${bg}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="4 22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const cur = u.games.findIndex(g => !gstars(g));
   items.forEach((g, i) => {
     const [x, y] = pos[i], s = el("div", "stn", null, map); css(s, {left: x + "px", top: y + "px"});
@@ -419,11 +480,11 @@ function openUnit(u) {
     el("b", "", g.title, s); el("div", "ss", star3(gstars(g)), s);
     s.onclick = () => { A.sfx("pop", .5); intro(g); };
   });
-  if (cur >= 0) { const [x, y] = pos[cur]; LU = lumina(map, 96, x + 62, y - 70); }
+  if (cur >= 0) { const [x, y] = pos[cur]; LU = lumina(map, PT ? 110 : 96, Math.min(x + 62, PT ? 760 : 1500), y - (PT ? 40 : 70)); }
   else LU = null;
 }
 function reward(u) {
-  stopCtx(); topbar(true, "🎁 Quà của " + u.n); main.innerHTML = "";
+  stopCtx(); menu(false); topbar(true, "🎁 Quà của " + u.n); main.innerHTML = "";
   const e = el("div", "end", null, main); css(e, {paddingLeft: "0"});
   LU = lumina(main, 300, 120, 330); lsay("You did it! <b>Super!</b>", 0, "dance");
   el("h2", "", "Super!", e); const st = el("div", "stars", null, e); u.games.slice(0, 4).forEach(g => css(im(g.icon, "", st), {borderRadius: "24px", background: "#fff", padding: "10px"}));
@@ -434,10 +495,12 @@ function reward(u) {
 }
 function intro(g) {
   main.classList.remove("many");
-  stopCtx(); curGame = g; topbar(true, g.title); main.innerHTML = "";
+  stopCtx(); curGame = g; menu(false); const ready = preGame(g); topbar(true, g.title); main.innerHTML = "";
   const b = el("div", "intro pop-in", null, main);
   im(g.icon, "", b); el("h2", "", g.title, b); el("div", "en", g.en, b); el("div", "tip", "👩‍🏫 " + g.tip, b);
-  el("button", "big", "Bắt đầu ▶", b).onclick = () => start(g);
+  el("div", "xoay", "<i>📱</i> Xoay ngang điện thoại để chơi", b);
+  const go = el("button", "big", "Bắt đầu ▶", b); let ok = false; ready.then(() => { ok = true; });
+  go.onclick = async () => { if (!ok) { go.classList.add("wait"); go.textContent = "Đang mở…"; await Promise.race([ready, sleep(6000)]); } if (curGame === g && go.isConnected) start(g); };
   LU = lumina(main, 210, 40, 520); lsay("Ready? <b>Let's go!</b>", 0);
   nextCb = () => start(g);
 }
@@ -445,7 +508,7 @@ function start(g) {
   A.sfx("swoosh_up", .5); main.innerHTML = ""; const c = newCtx();
   const play = el("div", "", null, main); play.id = "play";
   LU = lumina(main, 140, -8, 660); c.type = g.type;
-  if (S.echo !== false && !VO.fail) voskInit().catch(e => { VO.fail = true; console.warn(e); });
+  preGame(g); if (echoOn() && !VO.fail) voskInit().catch(e => { VO.fail = true; console.warn(e); });
   run(async () => { await G[g.type](g, play, c); if (c.on) finish(g, c); });
 }
 function finish(g, c) {
@@ -530,7 +593,7 @@ G.listen = async (g, P, c) => {
     const W = 1600, gap = 40, cw = g.style === "size" ? 560 : Math.min(330, (W - 160 - gap * (opts.length - 1)) / opts.length);
     const x0 = (W - (cw * opts.length + gap * (opts.length - 1))) / 2;
     let train;
-    if (g.style === "train") { train = el("div", "", null, P); css(train, {position: "absolute", left: 0, top: 0, width: "1600px", height: "800px", transition: "transform 2.2s cubic-bezier(.2,.8,.3,1)", transform: "translateX(1700px)"}); const loco = im("img/e/1f682.webp", "", train); css(loco, {position: "absolute", left: (x0 + opts.length * (cw + gap) - 10) + "px", top: "300px", width: "300px", transform: "scaleX(-1)"}); A.sfx("whoosh_fast", .4); }
+    if (g.style === "train") { train = el("div", "", null, P); css(train, {position: "absolute", left: 0, top: 0, width: "1600px", height: "800px", transition: "transform 2.2s cubic-bezier(.2,.8,.3,1)", transform: "translateX(1700px)"}); const loco = im("img/e/1f682.webp", "", train); css(loco, {position: "absolute", left: (x0 + opts.length * (cw + gap) - 10) + "px", top: "300px", width: "300px", transform: "scaleX(-1)"}); A.sfx("whoosh_soft", .4); }
     let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej);
     let busy = true;
     const host = train || P, els = [];
@@ -654,7 +717,7 @@ G.story = async (g, P, c) => {
       lns.forEach(x => x.classList.remove("now")); lns[k].classList.add("now");
       await c.say(l.t); chk();
       if (l.rep) lns[k].classList.add("rep");
-      if (S.echo !== false) { const ok = await c.echo(l.t, true); chk(); if (!ok && l.rep) { await c.turn0(4500); chk(); } }
+      if (echoOn()) { const ok = await c.echo(l.t, true); chk(); if (!ok && l.rep) { await c.turn0(4500); chk(); } }
       else if (l.rep) { await c.turn0(4500); chk(); }
       await c.wait(350); chk();
     }
@@ -778,7 +841,7 @@ G.duck = async (g, P, c) => {
     await c.next(`${g.askBtn || "Hỏi"} ${f.name} ▶`);
     cap.textContent = [].concat(f.res).join(" ");
     if (!f.ok && f.stay) { css(fr, {left: (160 + stay * 135) + "px", top: "690px", width: "125px", zIndex: 3}); stay++; A.sfx("whoosh_soft", .5); for (const t of [].concat(f.res)) await c.say(t); face.textContent = "😢"; await c.wait(500); }
-    else if (!f.ok) { css(fr, {left: "1750px", opacity: 0, transform: "rotate(20deg)"}); A.sfx("whoosh_fast", .5); await c.say(f.res); face.textContent = "😢"; await c.wait(700); fr.remove(); }
+    else if (!f.ok) { css(fr, {left: "1750px", opacity: 0, transform: "rotate(20deg)"}); A.sfx("whoosh_soft", .5); await c.say(f.res); face.textContent = "😢"; await c.wait(700); fr.remove(); }
     else { face.textContent = "😍"; css(duck, {left: "620px"}); css(fr, {left: "880px"}); A.sfx("riser_3s", .3); await c.say(f.res);
       for (let i = 0; i < 4; i++) { anim(duck, "ok"); anim(fr, "ok"); confetti(800, 480, 40); await c.wait(500); } }
   }
@@ -819,7 +882,7 @@ G.race = async (g, P, c) => {
   const TW = 1400 - 180 - 150;
   try {
     cap.textContent = g.startCap; await c.say(g.start);
-    await c.say(g.go); css(hare, {left: (TW * .6) + "px"}); A.sfx("whoosh_fast", .6); await c.wait(2100);
+    await c.say(g.go); css(hare, {left: (TW * .6) + "px"}); A.sfx("whoosh_soft", .6); await c.wait(2100);
     css(hare, {transform: "rotate(80deg)"}); A.sfx("pop_bubble", .6); cap.textContent = g.fallCap; await c.say(g.fall);
     for (let r = 0; r < R; r++) {
       if (!order.length) order = shuffle(g.items);
@@ -922,7 +985,7 @@ G.trace = async (g, P, c) => {
     const md = mx.getImageData(0, 0, 1000, 760).data, pts = [];
     for (let yy = 0; yy < 760; yy += 22) for (let xx = 0; xx < 1000; xx += 22) if (md[(yy * 1000 + xx) * 4 + 3] > 200) pts.push([xx, yy]);
     const hit = new Set(); let down = false, last = null;
-    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * 760 / r.height]; };
+    const pos = e => { const r = cv.getBoundingClientRect(); if (ROT) return [(e.clientY - r.top) * 1000 / r.height, (r.right - e.clientX) * 760 / r.width]; return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * 760 / r.height]; };
     const prog = el("div", "ask", "✏️ Trace the letters!", P);
     let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); c.rej.push(rej); let fin = false;
     const draw = q => { x.strokeStyle = "#e53935"; x.lineWidth = 46; x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(...(last || q)); x.lineTo(...q); x.stroke(); last = q;
@@ -968,8 +1031,8 @@ function echoWords(line) { return line.toLowerCase().replace(/[^a-z' ]/g, " ").s
 async function echoUI(c, line, story) {
   // trả true nếu đã làm phần nói lại (có micro), false nếu không có micro → dùng kiểu cũ
   if (VO.fail || !navigator.mediaDevices) return false;
-  try { await voskInit(); } catch (e) { VO.fail = true; return false; }
-  if (!c.on) throw STOP;
+  if (!VO.ready) { voskInit().catch(e => { VO.fail = true; }); return false; } // gói giọng tải ngầm, chưa xong thì chơi tiếp, không bắt bé chờ
+  if (VO.ac.state === "suspended") VO.ac.resume().catch(noop);
   const all = echoWords(line), key = [...new Set(all.filter(w => !["a", "an", "the"].includes(w)))];
   const toks = line.replace(/[<>]/g, "").split(/\s+/).map(t => ({t, w: echoWords(t)[0] || ""}));
   const paint = hw => toks.map(o => `<span class="${!hw ? "" : hw.includes(o.w) ? "hw" : ["a", "an", "the"].includes(o.w) ? "" : "mw"}">${o.t}</span>${/\?$/.test(o.t) ? "<br>" : " "}`).join("");
@@ -999,7 +1062,9 @@ async function echoUI(c, line, story) {
 /* --- Nói theo hình: micro + Vosk (nhận giọng ngay trên máy, không gửi đi đâu) --- */
 const VO = {model: null, loading: null, stream: null, ac: null, rec: null, level: 0};
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-async function voskInit() {
+function echoOn() { return S.echo === undefined ? !PHONE : S.echo !== false; }
+function voskInit() { return VO.p = VO.p || voskInit0().then(() => { VO.ready = true; }).catch(e => { VO.p = null; throw e; }); }
+async function voskInit0() {
   if (!window.Vosk) await loadScript("https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js");
   if (!VO.model) VO.model = await (VO.loading = VO.loading || Vosk.createModel(new URL(window.VOSK_URL || "vosk/model.tar.gz", location.href).href, -1));
   if (!VO.stream) {
@@ -1008,7 +1073,7 @@ async function voskInit() {
     node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i += 8) m = Math.max(m, Math.abs(d[i])); VO.level = m; if (VO.rec) try { VO.rec.acceptWaveform(e.inputBuffer); } catch (er) {} };
     src.connect(node); node.connect(VO.ac.destination); VO.node = node;
   }
-  if (VO.ac.state === "suspended") await VO.ac.resume();
+  if (VO.ac.state === "suspended") await Promise.race([VO.ac.resume(), sleep(1500)]);
 }
 function voskListenAll(words, ms, onPartial, keys) {
   // nghe đến khi bé đọc HẾT câu: dừng khi đã nghe đủ từ chính rồi im 0,8 giây, hoặc đã nói rồi im 2,2 giây, hoặc hết giờ
@@ -1041,12 +1106,12 @@ function voskListen(words, ms, onPartial, enough) {
 }
 G.say = async (g, P, c) => {
   const words = [...new Set(g.items.map(i => i.key))];
-  let mic = true;
-  const load = el("div", "intro", `<img src="${AS("img/e/1f3a4.webp")}"><h2>Đang mở bộ nghe…</h2><div class="tip">Lần đầu tải khoảng 40 MB (30–60 giây). Khi trình duyệt hỏi, bấm <b>Cho phép micro</b>.</div>`, P);
-  try { await voskInit(); } catch (e) { console.warn(e); mic = false; }
+  let mic = echoOn() && !VO.fail;
+  const load = el("div", "intro", `<img src="${AS("img/e/1f3a4.webp")}"><h2>Đang mở bộ nghe…</h2><div class="tip">Lần đầu tải khoảng 40 MB (30–60 giây). Khi trình duyệt hỏi, bấm <b>Cho phép micro</b>.</div><button class="tog" style="margin-top:18px">Chơi luôn, không cần micro ▶</button>`, P);
+  if (mic) { let bo = false; const sk = new Promise(r => load.querySelector("button").onclick = () => { bo = true; r(); }); try { await Promise.race([voskInit(), sk]); } catch (e) { console.warn(e); mic = false; } if (bo && !VO.ready) mic = false; }
   if (!c.on) throw STOP;
   load.remove();
-  if (!mic) { const m = el("div", "hint", "⚠️ Chưa bật được micro → giáo viên nghe và bấm ✓ khi bé nói đúng", P); css(m, {top: "740px", fontSize: "24px"}); }
+  if (!mic) { const m = el("div", "hint", PHONE ? "Bé nhìn hình, nói to. Ba mẹ nghe và bấm ✓ khi con nói đúng" : "⚠️ Chưa bật được micro → giáo viên nghe và bấm ✓ khi bé nói đúng", P); css(m, {top: "740px", fontSize: "24px"}); }
   for (const it of shuffle(g.items)) {
     [...P.children].forEach(x => x.classList.contains("hint") || x.remove());
     const card = el("div", "card pop-in", null, P); css(card, {left: "560px", top: "20px", width: "480px", height: "400px"});
@@ -1060,7 +1125,7 @@ G.say = async (g, P, c) => {
       const b = el("button", "", "🎤", row); b.id = "mic";
       css(b, {width: "170px", height: "170px", borderRadius: "50%", fontSize: "84px", background: "#e0102b", color: "#fff", boxShadow: "0 10px 0 #8f0a1c, 0 0 0 0 rgba(224,16,43,.35)", transition: "box-shadow .08s"});
       if (!mic) b.style.display = "none";
-      const lab = el("div", "", mic ? "Bấm micro<br>rồi nói to!" : "Bé nói to<br>giáo viên chấm", row); css(lab, {fontSize: "34px", fontWeight: 800, lineHeight: 1.1});
+      const lab = el("div", "", mic ? "Bấm micro<br>rồi nói to!" : (PHONE ? "Con nói to<br>ba mẹ chấm" : "Bé nói to<br>giáo viên chấm"), row); css(lab, {fontSize: "34px", fontWeight: 800, lineHeight: 1.1});
       const mdl = el("button", "tog", "🔊 Nghe mẫu", row); mdl.onclick = () => A.play(it.model);
       let ok, skip;
       if (!mic) { ok = el("button", "big", "✓ Đúng", row); }
@@ -1106,7 +1171,7 @@ G.pairs = async (g, P, c) => {
 };
 
 $("#turn img").src = AS("img/e/1f3a4.webp");
-bgm(); home();
+home(); bgm();
 </script>
 </body>
 </html>
