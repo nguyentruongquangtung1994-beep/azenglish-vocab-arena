@@ -1060,7 +1060,7 @@ async function echoUI(c, line, story) {
       if (r >= .6 || (k === 1 && r >= .4)) { eh.textContent = "⭐⭐ Gần đúng rồi! Chữ xám là chữ bé chưa nói rõ"; bar.classList.add("good"); A.sfx("ting_sparkle", .5); lsay("<b>Good job!</b> Almost! 👍", 1800, "hop"); await c.wait(2200); break; }
       if (k === 1) { eh.textContent = "Cố gắng lắm! Mình học tiếp nhé 💪"; lsay("<b>Good try!</b> 💪", 1600); await c.wait(1800); break; }
       eh.textContent = heard ? "Bé đọc lại HẾT cả câu nhé — bấm 🎤" : "Chưa nghe rõ — bấm 🎤 đọc lại cả câu nhé";
-      lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) for (const part of line.split(/(?<=\?) /)) await A.play(part);
+      lsay("Good try! <b>Listen.</b>", 1600); if (k === 0) for (const part of line.replace(/\? /g, "?\n").split("\n")) await A.play(part);
     }
   } finally { bar.remove(); }
   return true;
