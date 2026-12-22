@@ -3,170 +3,396 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3fb6ff">
 <title>AZKid · Bé tô màu</title>
 <style>
 @font-face{font-family:"Baloo 2";src:url(fonts/Baloo2.ttf) format("truetype");font-weight:400 800;font-display:swap}
-:root{--paper:#fffaf3;--ink:#241a12;--soft:#6b5c50;--line:#f0e3cf;--red:#e0102b;--redk:#8f0a1c;--navy:#1f3a78}
+:root{--ink:#2b2350;--soft:#6a6390;--red:#ff4d5e;--blue:#2f8bff;--green:#22b866;--sun:#ffc928;--f:"Baloo 2",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--paper);color:var(--ink);font:600 17px/1.3 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button,a.b{font:700 17px/1 "Baloo 2",system-ui,sans-serif;color:var(--ink);border:2.5px solid var(--line);background:#fff;border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;white-space:nowrap}
-button:active,a.b:active{transform:scale(.95)}
-button:disabled{opacity:.35}
-.red{background:var(--red);border-color:var(--redk);color:#fff}
+html,body{height:100%;color:var(--ink);font:600 17px/1.3 var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:#8fd8ff}
+button{font:800 17px/1 var(--f);color:var(--ink);border:0;background:none;padding:0;cursor:pointer}
+button:disabled{opacity:.4}
 [hidden]{display:none!important}
-/* chọn tranh */
-#kho{min-height:100%;padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left));max-width:1300px;margin:0 auto}
-.hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.hd h1{font-size:clamp(25px,6vw,40px);line-height:1.1;font-weight:800;flex:1}.hd h1 span{color:var(--red)}
-#kho h2{font-size:22px;margin:18px 4px 10px;color:var(--navy)}
-.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.tr{display:block;width:100%;min-height:0;padding:10px 10px 12px;border-radius:26px;border:3px solid var(--line);background:#fff;box-shadow:0 5px 0 var(--line);white-space:normal}
-.tr .p{display:block;position:relative;width:100%;aspect-ratio:1;margin-bottom:8px}.tr .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.tr b{display:block;font-size:19px;text-align:center}.tr small{display:block;text-align:center;color:var(--soft);font-size:15px;font-weight:600;margin-top:3px}
-.tr.co{border-color:#ffd45c;box-shadow:0 5px 0 #f3c23a}
-/* màn tô */
-#to{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--paper);touch-action:none;overflow:hidden}
-.bar{display:flex;align-items:center;gap:8px;flex:none}.bar .ten{flex:1;min-width:0;justify-content:flex-start;border-color:transparent;background:none;font-size:22px;padding:0 4px;overflow:hidden}
-#giay{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-#khung{position:relative;background:#fff;border:3px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(60,40,10,.1);touch-action:none;cursor:crosshair}
+svg{display:block}
+/* nút 3D */
+.nut{--n:#fff;--nd:#c9dcf5;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:48px;padding:0 16px;border-radius:18px;background:var(--n);box-shadow:0 5px 0 var(--nd),inset 0 2px 0 rgba(255,255,255,.55);white-space:nowrap;transition:transform .08s,box-shadow .08s;text-decoration:none;color:var(--ink);font:800 17px/1 var(--f)}
+.nut:active{transform:translateY(4px);box-shadow:0 1px 0 var(--nd)}
+.nut.tron{width:48px;padding:0}.nut svg{width:24px;height:24px}
+.xanh{--n:#2fcf78;--nd:#149150;color:#fff}.do{--n:#ff5a6a;--nd:#c92c43;color:#fff}.vang{--n:#ffd23f;--nd:#dd9c05}.lam{--n:#3f97ff;--nd:#1f66c2;color:#fff}
+
+/* ===== TRANG CHỌN TRANH ===== */
+.troi{position:fixed;inset:0;z-index:-1;background:linear-gradient(#37b1ff 0,#8fd8ff 42%,#d9f4ff 72%);overflow:hidden}
+.troi:before{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff3a8 0 34%,#ffd84a 35% 52%,rgba(255,226,100,.35) 53% 70%,transparent 71%)}
+.troi i{position:absolute;width:150px;height:46px;border-radius:99px;background:#fff;opacity:.85;animation:may 46s linear infinite}.troi i:before,.troi i:after{content:"";position:absolute;background:#fff;border-radius:50%}.troi i:before{width:64px;height:64px;left:24px;top:-32px}.troi i:after{width:48px;height:48px;left:76px;top:-20px}
+.troi i:nth-child(1){top:120px;left:-180px}.troi i:nth-child(2){top:250px;left:-180px;transform:scale(.7);animation-delay:-20s;opacity:.6}.troi i:nth-child(3){top:60px;left:-180px;animation-delay:-33s;opacity:.7}
+@keyframes may{to{left:110%}}
+.doi{position:absolute;left:-10%;right:-10%;bottom:-60px;height:220px}.doi:before,.doi:after{content:"";position:absolute;bottom:0;border-radius:50% 50% 0 0}.doi:before{left:0;width:68%;height:100%;background:#7ddb6b}.doi:after{right:0;width:62%;height:82%;background:#55c95b}
+#kho{padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+.tr0{display:flex;align-items:center;gap:10px}.tr0 .sp{flex:1}
+.cup{display:inline-flex;align-items:center;gap:7px;height:48px;border-radius:18px;padding:0 15px 0 9px;background:rgba(255,255,255,.92);font-weight:800;font-size:18px}.cup img{width:32px;height:32px}.cup span{line-height:1}.cup small{display:block;font-size:13px;font-weight:700;color:var(--soft);margin-top:2px}
+.dau{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:6px 0 14px}
+.dau img{height:clamp(112px,31vw,190px);filter:drop-shadow(0 8px 8px rgba(20,60,120,.25));animation:nhun 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes nhun{50%{transform:translateY(-6px) rotate(-3deg)}}
+.dau h1{font-size:clamp(44px,12.5vw,92px);line-height:.95;font-weight:800;letter-spacing:.5px}
+.dau h1 span{display:inline-block;color:var(--c);-webkit-text-stroke:clamp(6px,1.7vw,11px) #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(28,80,150,.28));animation:nay .7s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes nay{from{transform:translateY(-26px) scale(.7)}}
+.hn{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:30px;padding:14px 16px;background:linear-gradient(120deg,#ff5f9e,#ff8a4c 55%,#ffc43a);color:#fff;box-shadow:0 7px 0 #d9543f,0 14px 24px rgba(200,70,60,.3);overflow:hidden}
+.hn:after{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.16)}
+.hn .o{flex:none;width:104px;height:104px;border-radius:22px;background:#fff;position:relative;transform:rotate(-4deg);box-shadow:0 5px 12px rgba(0,0,0,.18)}
+.hn small{display:block;font-size:16px;font-weight:700;opacity:.95}.hn b{display:block;font-size:28px;line-height:1.1;margin:1px 0 9px}.hn .nut{height:42px;position:relative;z-index:1}
+.tab{display:flex;gap:9px;overflow-x:auto;padding:18px 14px 12px;margin:0 -14px;scrollbar-width:none}.tab::-webkit-scrollbar{display:none}
+.tab button{flex:none;display:flex;align-items:center;gap:8px;height:54px;border-radius:20px;padding:0 18px 0 10px;background:#fff;box-shadow:0 5px 0 #b9d8f2;font-size:17px}.tab img{width:34px;height:34px}
+.tab .on{background:var(--ink);color:#fff;box-shadow:0 5px 0 #0e0a2b}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:16px 14px;padding-top:4px}
+.tranh{position:relative;display:block;width:100%;padding:9px 9px 13px;border-radius:28px;background:var(--b);box-shadow:0 7px 0 var(--d),0 12px 20px rgba(30,70,130,.18);transition:transform .15s;animation:len .45s both}
+@keyframes len{from{transform:translateY(22px) scale(.94)}}
+.tranh:active{transform:translateY(5px)}
+@media (hover:hover){.tranh:hover{transform:translateY(-5px) rotate(-1deg)}}
+.o{display:block;position:relative}
+.tranh .o{width:100%;aspect-ratio:1;border-radius:21px;background:#fff;overflow:hidden;margin-bottom:9px}
+.o img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}.o img.m{clip-path:polygon(0 0,58% 0,34% 100%,0 100%)}.o img.kq{inset:0;width:100%;height:100%}
+.tranh b{display:block;font-size:20px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.14);text-align:center}.tranh small{display:block;font-size:15px;font-weight:700;color:#fff;text-align:center;margin-top:3px}
+.tranh .hc{position:absolute;right:-5px;top:-9px;width:46px;height:46px;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.trong{grid-column:1/-1;background:rgba(255,255,255,.92);border-radius:28px;padding:30px 20px;text-align:center;font-size:18px}.trong img{width:84px;display:block;margin:0 auto 8px}
+.hn .tt{display:none}@media (min-width:700px){.hn .tt{display:flex;gap:18px;margin-left:auto;padding-right:22px;position:relative;z-index:1}.hn .tt img{width:clamp(64px,8vw,104px);filter:drop-shadow(0 6px 6px rgba(120,30,0,.3))}.hn .tt img:nth-child(odd){transform:rotate(-9deg)}.hn .tt img:nth-child(even){transform:translateY(-8px) rotate(8deg)}}
+/* phòng tranh: khung gỗ */
+.tuong .tranh{background:linear-gradient(135deg,#e9b872,#b97a35);box-shadow:0 8px 14px rgba(60,30,0,.35),inset 0 0 0 3px rgba(255,255,255,.25)}.tuong .tranh .o{border-radius:8px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+
+/* ===== MÀN TÔ ===== */
+#to{--b:#8fd8ff;--d:#37b1ff;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px;padding:calc(9px + env(safe-area-inset-top)) 0 0;background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.28) 0 60px,transparent 61px),radial-gradient(circle at 90% 46%,rgba(255,255,255,.2) 0 90px,transparent 91px),linear-gradient(var(--b),var(--d));touch-action:none;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.bar .ten{flex:1;min-width:0;display:flex;align-items:center;gap:7px;color:#fff;font-size:25px;text-shadow:0 2px 0 rgba(0,0,0,.18);overflow:hidden}.bar .ten svg{width:26px;height:26px;flex:none}
+#giay{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;margin:0 max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left))}
+#khung{position:relative;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.55),0 12px 26px rgba(20,40,90,.28);touch-action:none;cursor:crosshair}
 #khung canvas,#khung #net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#mau{position:absolute;right:6px;top:6px;width:min(34%,190px);background:#fff;border:3px solid #ffd45c;border-radius:18px;padding:6px;z-index:3}#mau img{display:block;width:100%;max-height:200px;object-fit:contain}
-.dk{flex:none;display:flex;flex-direction:column;gap:8px}
-.tl{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.tl button{flex:1;padding:0 8px;min-width:0;min-height:48px;font-size:16px}.tl .on{background:#fff0c4;border-color:#f3b81c}
-.mm{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
-.mm button{width:100%;max-width:56px;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line),0 2px 5px rgba(0,0,0,.15)}
-.mm button.on{box-shadow:0 0 0 4px var(--ink);transform:scale(1.1)}
-#noi{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 20px;font-size:19px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4;white-space:nowrap}#noi.on{opacity:1}
-@media (max-width:480px){.tl{gap:5px}.tl button{padding:0 2px;font-size:14.5px;gap:3px;flex:1 1 auto}.bar button span.x{display:none}.bar button:not(.ten){padding:0 13px}}
+#mau{position:absolute;right:8px;top:8px;width:min(36%,200px);background:#fff;border-radius:20px;padding:7px;z-index:3;box-shadow:0 0 0 4px var(--sun),0 8px 18px rgba(0,0,0,.25);animation:hien .25s cubic-bezier(.3,1.6,.5,1)}#mau img{display:block;width:100%;max-height:210px;object-fit:contain}
+@keyframes hien{from{transform:scale(.3);opacity:0}}
+#noi{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:9px 20px;font-size:19px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4;white-space:nowrap}#noi.on{opacity:1}
+.dk{background:#fff;border-radius:30px 30px 0 0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px rgba(20,40,90,.18);min-width:0}
+.cc{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 8px;max-width:640px;margin:0 auto}
+.cc button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 7px;border-radius:18px;font-size:12.5px;letter-spacing:-.2px;font-weight:700;color:var(--soft);min-width:0;white-space:nowrap}
+.cc img{width:37px;height:37px;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}.cc .on{background:#fff0c2;color:var(--ink);box-shadow:inset 0 0 0 3px var(--sun)}.cc .on img{transform:scale(1.18) rotate(-6deg)}
+.khay{height:142px;position:relative}
+.cuon{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}.cuon::-webkit-scrollbar{display:none}
+.fx{gap:10px;padding:8px 14px;align-items:center}
+.fx button{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2.5px #fff,0 0 0 4px #dfe5f2}.fx canvas{width:100%;height:100%;display:block}.fx .on{box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--ink)}
+.fx .co{width:auto;border-radius:16px;padding:0 13px;background:#eef3fb;box-shadow:none;display:flex;align-items:center;gap:7px;font-size:15px}.fx .co i{display:block;border-radius:50%;background:var(--ink)}
+.saps{gap:3px;padding:4px 12px 0;height:84px;align-items:flex-end}
+.sap{flex:none;width:39px;height:80px;position:relative;transform:translateY(22px);transition:transform .2s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 1px 2px rgba(20,20,60,.45))}
+.sap:before{content:"";position:absolute;left:9px;right:9px;top:0;height:21px;background:var(--c);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);border-radius:4px}
+.sap:after{content:"";position:absolute;left:2px;right:2px;top:20px;bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(90deg,rgba(255,255,255,.5) 0 16%,transparent 17% 74%,rgba(0,0,0,.17) 75%),linear-gradient(transparent 9px,rgba(0,0,0,.2) 9px 13px,transparent 13px 18px,rgba(0,0,0,.2) 18px 22px,transparent 22px),var(--c)}
+.sap.on{transform:translateY(0)}
+.nhans{gap:8px;padding:14px 12px;align-items:center;height:142px}.nhans button{flex:none;width:74px;height:74px;border-radius:22px;background:#f1f5fc;display:grid;place-items:center}.nhans img{width:56px;height:56px}.nhans .on{background:#fff0c2;box-shadow:inset 0 0 0 3px var(--sun)}
+.canh{gap:11px;padding:12px;align-items:center;height:142px}.canh button{flex:none;width:104px;border-radius:20px;font-size:15px;font-weight:700}.canh canvas{display:block;width:104px;height:82px;border-radius:18px;margin-bottom:6px;box-shadow:0 3px 8px rgba(20,40,90,.25)}.canh .on canvas{box-shadow:0 0 0 4px var(--sun)}
+.goi{height:142px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 18px;font-size:18px;text-align:left}.goi img{width:64px;height:64px;flex:none}.goi p{max-width:330px}
+.hat{position:fixed;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:20;animation:toe .7s ease-out forwards}@keyframes toe{to{transform:translate(var(--x),var(--y)) scale(0)}}
+
+/* ===== CHÚC MỪNG ===== */
+#mung{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#ffe37a,#ff9f45 60%,#ff6b6b);padding:14px}
+#mung .tia{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(rgba(255,255,255,.24) 0 9deg,transparent 9deg 18deg);animation:xoay 40s linear infinite}@keyframes xoay{to{transform:rotate(1turn)}}
+#mung .hop{position:relative;text-align:center;max-width:460px;width:100%}
+#mung h2{font-size:clamp(40px,11vw,62px);line-height:1;color:#fff;-webkit-text-stroke:9px #d8324a;paint-order:stroke fill;animation:nay .6s cubic-bezier(.3,1.8,.5,1) both}
+#mung .sao{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}#mung .sao img{width:58px;height:58px;animation:nay .6s cubic-bezier(.3,1.9,.5,1) both}#mung .sao img:nth-child(2){width:76px;height:76px;margin-top:-12px;animation-delay:.2s}#mung .sao img:nth-child(3){animation-delay:.4s}
+#mung .kh{display:inline-block;padding:13px;border-radius:14px;background:linear-gradient(135deg,#f3c986,#b9762f);box-shadow:0 14px 30px rgba(120,40,0,.4);transform:rotate(-2deg);animation:hien .5s .15s cubic-bezier(.3,1.5,.5,1) backwards}#mung .kh img{display:block;max-width:min(66vw,330px);max-height:42vh;border-radius:5px;background:#fff}
+#mung p{font-size:20px;font-weight:800;color:#6d1f12;margin:10px 0 12px}
+#mung .nn{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.giay{position:absolute;top:-30px;width:12px;height:18px;border-radius:3px;animation:roi 3.6s linear infinite}@keyframes roi{to{transform:translateY(110vh) rotate(900deg)}}
+
+@media (max-width:480px){.bar .nut:not(.xong){height:44px;min-width:44px;width:44px;border-radius:16px}.bar .xong{height:44px;padding:0 14px}.bar .ten{font-size:22px}}
+@media (min-width:700px) and (orientation:portrait){.saps,.fx,.nhans,.canh{justify-content:safe center}.saps{gap:2px;padding-left:4px;padding-right:4px}.sap{width:36px}.cc img{width:46px;height:46px}.cc button{font-size:16px}.hn .o{width:132px;height:132px}.hn b{font-size:36px}.gr{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}}
 @media (orientation:landscape) and (min-width:640px){
-  #to{display:grid;grid-template-columns:minmax(0,1fr) clamp(236px,27vw,330px);grid-template-rows:auto minmax(0,1fr)}
-  .bar{grid-column:1/3}.dk{justify-content:center;gap:14px;overflow:auto}.mm{grid-template-columns:repeat(5,1fr);gap:9px;padding:4px}.tl button{flex:1 1 44%}
+  #to{grid-template-columns:minmax(0,1fr) clamp(262px,30vw,372px);grid-template-rows:auto minmax(0,1fr);padding-bottom:10px}
+  .bar{grid-column:1}#giay{grid-column:1;margin-right:14px;margin-bottom:8px}.dk{grid-column:2;grid-row:1/3;border-radius:30px 0 0 30px;margin:0;padding:12px max(12px,env(safe-area-inset-right)) 8px 12px;display:flex;flex-direction:column;min-height:0}
+  .cc{grid-template-columns:repeat(3,1fr);width:100%;padding:0;gap:6px}.cc img{width:44px;height:44px}.cc button{font-size:15.5px}
+  .khay{height:auto;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;touch-action:pan-y;margin-top:8px}
+  .cuon{flex-wrap:wrap;overflow:visible;height:auto!important;touch-action:pan-y;justify-content:center}
+  .saps{gap:14px 5px;padding:12px 0 4px}.sap{height:62px;transform:none}.sap.on{transform:translateY(-9px) scale(1.12)}.fx{padding:6px 0}.goi{height:auto;padding:18px 6px;flex-direction:column;text-align:center}
 }
-@media (orientation:landscape) and (max-height:480px){.mm{grid-template-columns:repeat(6,1fr);gap:7px}.dk{gap:8px;justify-content:flex-start}.tl button{min-height:40px;font-size:15px}.bar button,.bar a.b{min-height:40px}.mm button{max-width:38px}}
+@media (orientation:landscape) and (min-width:900px){.fx{gap:8px}.fx button:not(.co){width:37px;height:37px}.gr{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}.hn .o{width:128px;height:128px}.hn b{font-size:36px}.dau{margin-top:-46px}}
+@media (orientation:landscape) and (max-height:480px){.cc img{width:26px;height:26px}.cc button{font-size:12px;gap:0;padding:3px 0 4px;border-radius:13px}.cc{gap:3px 4px}.fx button:not(.co){width:36px;height:36px}.fx{gap:8px;padding:4px 0}.bar .nut{height:40px;min-width:40px}.dk{padding-top:8px}#mung .hop{max-width:720px}#mung .kh img{max-height:46vh}#mung .sao{display:none}#mung h2{font-size:34px;margin-bottom:8px}#mung p{margin:6px 0;font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="troi"><i></i><i></i><i></i><div class="doi"></div></div>
 <main id="kho"></main>
 <section id="to" hidden>
-  <div class="bar"><button id="ve" aria-label="Chọn tranh khác">⬅ <span class="x">Tranh khác</span></button><button class="ten" id="ten"></button><button id="xem" aria-label="Xem mẫu">🖼 <span class="x">Mẫu</span></button><button id="luu" class="red">⬇ Lưu ảnh</button></div>
-  <div id="giay"><div id="khung"><canvas id="cv"></canvas><img id="net" alt=""><div id="mau" hidden><img alt=""></div></div><div id="noi"></div></div>
-  <div class="dk"><div class="tl"><button id="t0">🪣 Đổ màu</button><button id="t1">🖌 Cọ</button><button id="t2">🧽 Tẩy</button><button id="lui">↩ Lùi</button><button id="xoa">🗑 Xoá</button></div><div class="mm" id="mm"></div></div>
+  <div class="bar"><button class="nut tron" id="ve" aria-label="Chọn tranh khác"></button><button class="ten" id="ten"></button><button class="nut tron" id="lui" aria-label="Lùi lại"></button><button class="nut tron" id="xem" aria-label="Xem mẫu"></button><button class="nut xanh xong" id="xong">Xong!</button></div>
+  <div id="giay"><div id="khung"><canvas id="cv"></canvas><img id="net" alt=""><canvas id="st"></canvas><div id="mau" hidden><img alt=""></div></div><div id="noi"></div></div>
+  <div class="dk"><div class="cc" id="cc"></div><div class="khay" id="khay"></div></div>
 </section>
+<section id="mung" hidden></section>
 <script>
 "use strict";
-/* Bé tô màu (22/12/2026). Tranh nét img/to/<mã>.png sinh bởi src/to_mau/tach_net.py; tiếng đọc audio/to/<mã>.mp3 bởi src/to_mau/doc.py.
-   Mỗi mảng khép kín = 1 vùng: "Đổ màu" chạm 1 lần tô cả vùng, "Cọ" chỉ tô trong vùng bé đặt tay xuống nên không lem. Tranh tô dở lưu trên máy. */
+/* BÉ TÔ MÀU, bản 2 (22/12/2026). Tranh nét img/to/<mã>.png + bản màu trùng khít m-<mã>.webp sinh bởi src/to_mau/tach_net.py;
+   tiếng đọc audio/to/*.mp3 bởi src/to_mau/doc.py; hình công cụ + nhãn dán img/tm/ (Fluent Emoji 3D, MIT).
+   Mỗi mảng khép kín = 1 vùng nên tô không lem. Tranh của bé lưu trong máy (IndexedDB), không gửi đi đâu. */
 const NHOM = [
-  ["Nhân vật", [["pippa", "Pippa", "chuột Pippa"], ["pop", "Pop", "chuột Pop"], ["lumina", "Lion", "sư tử Lumina"], ["ban-nam", "Boy", "bạn nam AZKid"], ["ban-nu", "Girl", "bạn nữ AZKid"], ["dan", "Dan", "bạn Dan"], ["abc-girl", "Book", "bé đọc sách"], ["jump", "Jump", "nhảy"], ["run", "Run", "chạy"], ["ride", "Bike", "đi xe đạp"], ["drive", "Drive", "lái xe"]]],
-  ["Con vật", [["frog", "Frog", "con ếch"], ["cat", "Cat", "con mèo"], ["dog", "Dog", "con chó"], ["rabbit", "Rabbit", "con thỏ"], ["elephant", "Elephant", "con voi"], ["octopus", "Octopus", "bạch tuộc"], ["fish", "Fish", "con cá"], ["bird", "Bird", "con chim"], ["ostrich", "Ostrich", "đà điểu"], ["ox", "Ox", "con bò"], ["butterflies", "Butterflies", "bươm bướm"], ["ladybugs", "Ladybugs", "bọ rùa"], ["caterpillars", "Caterpillars", "sâu bướm"]]],
-  ["Đồ vật và thiên nhiên", [["sun", "Sun", "mặt trời"], ["flower", "Flower", "bông hoa"], ["tree", "Tree", "cái cây"], ["umbrella", "Umbrella", "cái ô"], ["car", "Car", "xe hơi"], ["bus", "Bus", "xe buýt"], ["van", "Van", "xe tải nhỏ"], ["hat", "Hat", "cái mũ"], ["dress", "Dress", "váy đầm"], ["tshirt", "T-shirt", "áo thun"], ["shoes", "Shoes", "đôi giày"], ["pencil", "Pencil", "bút chì"], ["apples", "Apples", "táo"], ["bananas", "Bananas", "chuối"], ["sandwiches", "Sandwiches", "bánh mì kẹp"], ["juice", "Juice", "nước ép"]]]];
-const MAU = [["red", "#e53935", "đỏ"], ["orange", "#fb8c00", "cam"], ["yellow", "#fdd835", "vàng"], ["light green", "#9ccc65", "xanh lá mạ"], ["green", "#43a047", "xanh lá"], ["light blue", "#4fc3f7", "xanh da trời"], ["blue", "#1e6fd9", "xanh dương"], ["purple", "#8e44ad", "tím"], ["pink", "#f48fb1", "hồng"], ["hot pink", "#ec407a", "hồng đậm"], ["peach", "#ffcc9c", "cam đào"], ["light brown", "#c98f5a", "nâu nhạt"], ["brown", "#795548", "nâu"], ["cream", "#fff3c4", "kem"], ["white", "#ffffff", "trắng"], ["light gray", "#cfd8dc", "xám nhạt"], ["gray", "#90a4ae", "xám"], ["black", "#37322f", "đen"]];
-const $ = s => document.querySelector(s), noop = () => {}, slug = t => t.toLowerCase().replace(/ /g, "-");
-const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
-const mauGoc = m => m === "lumina" ? "img/lumina/lion-base.webp" : /^ban-/.test(m) ? `img/to/mau-${m}.webp` : `img/c/${m}.webp`;
-const vox = new Audio(); let voxT;
-function doc(f) { clearTimeout(voxT); vox.pause(); vox.src = `audio/to/${f}.mp3`; vox.play().catch(noop); }
-function noi(t) { const n = $("#noi"); n.textContent = t; n.classList.add("on"); clearTimeout(noi.t); noi.t = setTimeout(() => n.classList.remove("on"), 1500); }
+  {t: "Nhân vật", i: "1f466", b: "#ff8fb8", d: "#e0588c", L: [["pippa", "Pippa", "chuột Pippa"], ["pop", "Pop", "chuột Pop"], ["lumina", "Lion", "sư tử Lumina"], ["ban-nam", "Boy", "bạn nam AZKid"], ["ban-nu", "Girl", "bạn nữ AZKid"], ["dan", "Dan", "bạn Dan"], ["abc-girl", "Book", "bé đọc sách"], ["jump", "Jump", "nhảy"], ["run", "Run", "chạy"]]},
+  {t: "Con vật", i: "1f43c", b: "#5fd08a", d: "#2f9e5c", L: [["frog", "Frog", "con ếch"], ["cat", "Cat", "con mèo"], ["dog", "Dog", "con chó"], ["rabbit", "Rabbit", "con thỏ"], ["elephant", "Elephant", "con voi"], ["octopus", "Octopus", "bạch tuộc"], ["fish", "Fish", "con cá"], ["bird", "Bird", "con chim"], ["ostrich", "Ostrich", "đà điểu"], ["ox", "Ox", "con bò"], ["butterflies", "Butterflies", "bươm bướm"], ["ladybugs", "Ladybugs", "bọ rùa"], ["caterpillars", "Caterpillars", "sâu bướm"]]},
+  {t: "Thiên nhiên", i: "1f33b", b: "#ffb52e", d: "#d98500", L: [["sun", "Sun", "mặt trời"], ["flower", "Flower", "bông hoa"], ["tree", "Tree", "cái cây"], ["umbrella", "Umbrella", "cái ô"]]},
+  {t: "Xe cộ", i: "1f697", b: "#4fb0ff", d: "#1f78cf", L: [["car", "Car", "xe hơi"], ["bus", "Bus", "xe buýt"], ["van", "Van", "xe tải nhỏ"], ["ride", "Bike", "đi xe đạp"], ["drive", "Drive", "lái xe"]]},
+  {t: "Đồ ăn", i: "1f34e", b: "#ff7a5c", d: "#d14a2c", L: [["apples", "Apples", "táo"], ["bananas", "Bananas", "chuối"], ["sandwiches", "Sandwiches", "bánh mì kẹp"], ["juice", "Juice", "nước ép"]]},
+  {t: "Đồ dùng", i: "1f455", b: "#a98bff", d: "#7452d6", L: [["hat", "Hat", "cái mũ"], ["dress", "Dress", "váy đầm"], ["tshirt", "T-shirt", "áo thun"], ["shoes", "Shoes", "đôi giày"], ["pencil", "Pencil", "bút chì"]]}];
+const MAU = [["red", "#f5333f", "đỏ"], ["orange", "#ff8a1f", "cam"], ["yellow", "#ffd51e", "vàng"], ["light green", "#9be04a", "xanh lá mạ"], ["green", "#23b04f", "xanh lá"], ["turquoise", "#1cc9c0", "xanh ngọc"], ["light blue", "#4cc6ff", "xanh da trời"], ["blue", "#1f6bff", "xanh dương"], ["purple", "#8f45e8", "tím"], ["pink", "#ff9cc6", "hồng"], ["hot pink", "#ff3f92", "hồng đậm"], ["peach", "#ffcda3", "cam đào"], ["light brown", "#d1975d", "nâu nhạt"], ["brown", "#86512f", "nâu"], ["gold", "#e8ae2c", "vàng kim"], ["cream", "#fff0c0", "kem"], ["white", "#ffffff", "trắng"], ["light gray", "#d3dbe6", "xám nhạt"], ["gray", "#8c99ab", "xám"], ["black", "#352f3d", "đen"]];
+const TIENG = [["fx-tron", "Color", "Màu trơn"], ["fx-sap", "Crayon", "Sáp màu"], ["fx-cauvong", "Rainbow", "Cầu vồng"], ["fx-laplanh", "Glitter", "Lấp lánh"], ["fx-cham", "Dots", "Chấm bi"], ["fx-sao", "Stars", "Ngôi sao"], ["fx-tim", "Hearts", "Trái tim"], ["cc-phep", "Magic", "Phép màu"], ["cc-nhan", "Sticker", "Nhãn dán"]];
+const FX = ["tron", "sap", "cauvong", "laplanh", "cham", "sao", "tim"];
+const CC = [["do", "1faa3", "Đổ màu"], ["but", "1f58d", "Bút"], ["phep", "2728", "Phép màu"], ["nhan", "1f31f", "Nhãn dán"], ["nen", "1f308", "Cảnh nền"], ["tay", "1f9fd", "Tẩy"]];
+const NHAN = "2764 1f31f 1f98b 1f33c 1f308 1f451 1f388 1f680 1f43e 1f36d 1f9c1 1f48e 1f31e 1f319 2601 1f380 1f33b 1f340 1f344 1f3b5 1f60d 1f60e 1f996 2744 1f355 1f438 1f392".split(" ");
+const CANH = [["troi", "Bầu trời"], ["bien", "Dưới biển"], ["dem", "Đêm sao"], ["cauvong", "Cầu vồng"], ["vuon", "Vườn hoa"], ["keo", "Kẹo ngọt"]];
+const BAC = [[0, "Hoạ sĩ tập sự"], [3, "Hoạ sĩ nhí"], [8, "Hoạ sĩ khéo tay"], [15, "Hoạ sĩ tài năng"], [25, "Siêu hoạ sĩ"], [40, "Hoạ sĩ huyền thoại"]];
+const KHEN = ["aee621f94693", "60bfa437acd6", "8611f57a79ea", "37dea7717fd3", "2fb639498b11", "0fea66307f90"];
+const TAT = NHOM.flatMap(n => n.L), nhomOf = m => NHOM.find(n => n.L.some(x => x[0] === m));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], noop = () => {}, slug = t => t.toLowerCase().replace(/ /g, "-");
+const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
+const IC = {back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', vol: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', next: '<path d="M9 5l7 7-7 7"/>'};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const em = k => `img/tm/${k}.webp`;
+const nap = src => new Promise((y, z) => { const i = new Image(); i.onload = () => y(i); i.onerror = z; i.src = src; });
 
-/* ---------- kho tranh ---------- */
-function kho() {
-  $("#to").hidden = true; $("#kho").hidden = false; tr = null;
-  $("#kho").innerHTML = `<div class="hd"><a class="b" href="./" aria-label="Về trang game">⬅ Game</a><h1>Bé <span>tô màu</span></h1></div><p style="color:var(--soft);margin:4px">Con chọn một bức tranh, chọn màu rồi chạm vào tranh nhé!</p>` +
-    NHOM.map(([t, L]) => `<h2>${t}</h2><div class="gr">${L.map(([m, en, vi]) => { const c = LS.get("azto-" + m); return `<button class="tr ${c ? "co" : ""}" data-m="${m}"><span class="p">${c ? `<img src="${c}" alt="">` : ""}<img src="img/to/${m}.png" alt="" loading="lazy"></span><b>${en}</b><small>${vi}</small></button>`; }).join("")}</div>`).join("");
-  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { cuon = scrollY; location.hash = b.dataset.m; });
+/* ---------- kho lưu trong máy ---------- */
+const nhoTam = {}; let dbp = null;
+function db() { return dbp = dbp || new Promise((y, z) => { const r = indexedDB.open("azkid-tomau", 1); r.onupgradeneeded = () => r.result.createObjectStore("t"); r.onsuccess = () => y(r.result); r.onerror = () => z(r.error); }); }
+async function dbx(mode, f) { const d = await db(); return new Promise((y, z) => { const t = d.transaction("t", mode), q = f(t.objectStore("t")); t.oncomplete = () => y(q && q.result); t.onerror = t.onabort = () => z(t.error); }); }
+const KHO = {
+  async all() { try { const [k, v] = await Promise.all([dbx("readonly", s => s.getAllKeys()), dbx("readonly", s => s.getAll())]); k.forEach((x, i) => { nhoTam[x] = v[i]; }); } catch (e) {} },
+  get: m => nhoTam[m], async set(m, v) { if (v) nhoTam[m] = v; else delete nhoTam[m]; try { await dbx("readwrite", s => v ? s.put(v, m) : s.delete(m)); } catch (e) {} }
+};
+const URLS = {}; function urlOf(m) { const v = nhoTam[m]; if (!v || !v.nho) return null; if (!URLS[m] || URLS[m][0] !== v.nho) { if (URLS[m]) URL.revokeObjectURL(URLS[m][1]); URLS[m] = [v.nho, URL.createObjectURL(v.nho)]; } return URLS[m][1]; }
+const daXong = () => TAT.filter(t => (nhoTam[t[0]] || {}).xong).length;
+
+/* ---------- âm thanh ---------- */
+let ac = null, nhacG = null; const buf = {}, vox = new Audio(), nhac = new Audio("music/bg.mp3"); nhac.loop = true; nhac.preload = "none"; nhac.volume = .16;
+const tatTieng = () => LS.get("azto-tieng") === "0";
+function moTieng() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); const s = ac.createMediaElementSource(nhac); nhacG = ac.createGain(); nhac.volume = 1; nhacG.gain.value = .13; s.connect(nhacG); nhacG.connect(ac.destination); } catch (e) {}
+    ["pop_bubble", "ting_sparkle", "ding_correct", "tada", "clap", "click", "swipe", "boing"].forEach(n => fetch(`sfx/${n}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((y, z) => { const d = ac.decodeAudioData(b, y, z); d && d.catch && d.catch(noop); })).then(b => { buf[n] = b; }).catch(noop)); }
+  if (ac && ac.state !== "running") ac.resume().catch(noop);
+  if (!tatTieng() && nhac.paused && !document.hidden) nhac.play().catch(noop);
 }
-let cuon = 0;
-function route() { const m = decodeURIComponent(location.hash.slice(1)); const t = NHOM.flatMap(n => n[1]).find(x => x[0] === m); if (t) mo(t); else { kho(); scrollTo(0, cuon); } }
-addEventListener("hashchange", route);
+["touchend", "click"].forEach(t => addEventListener(t, moTieng, {capture: true, passive: true}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { nhac.pause(); luuNgay(); } else if (ac && !tatTieng()) nhac.play().catch(noop); });
+function sfx(n, v = .5) { if (tatTieng() || !ac || !buf[n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = v; s.connect(g); g.connect(ac.destination); s.start(); }
+function doc(f) { vox.pause(); if (tatTieng()) return; vox.src = f.includes("/") ? f : `audio/to/${f}.mp3`; vox.play().catch(noop); }
+function noi(t) { const n = $("#noi"); n.textContent = t; n.classList.add("on"); clearTimeout(noi.t); noi.t = setTimeout(() => n.classList.remove("on"), 1500); }
+function toe(x, y, C) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (let i = 0; i < 12; i++) { const h = document.createElement("i"), a = i * Math.PI / 6, r = 46 + Math.random() * 40; h.className = "hat"; h.style.cssText = `left:${x - 5}px;top:${y - 5}px;background:${C[i % C.length]};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px`; document.body.appendChild(h); setTimeout(() => h.remove(), 750); } }
+
+/* ---------- trang chọn tranh ---------- */
+let tab = -1, cuon = 0;
+const oTranh = m => { const u = urlOf(m); return u ? `<img class="kq" src="${u}" alt="">` : `<img class="m" src="img/to/m-${m}.webp" alt="" loading="lazy"><img src="img/to/${m}.png?v=2" alt="" loading="lazy">`; };
+function kho() {
+  $("#to").hidden = true; $("#mung").hidden = true; $("#kho").hidden = false; $(".troi").hidden = false; tr = null;
+  const n = daXong(), bac = [...BAC].reverse().find(b => n >= b[0]), now = new Date(), ngay = Math.floor((now - now.getTimezoneOffset() * 6e4) / 864e5), chua = TAT.filter(t => !(nhoTam[t[0]] || {}).xong), hn = (chua.length ? chua : TAT)[ngay % (chua.length || TAT.length)];
+  $("#kho").innerHTML = `<div class="tr0"><a class="nut tron" href="./" aria-label="Về trang game">${ic("back")}</a><span class="sp"></span><span class="cup"><img src="${em("1f3c6")}" alt=""><span>${n}/${TAT.length}<small>${bac[1]}</small></span></span><button class="nut tron" id="tieng" aria-label="Bật tắt tiếng">${ic(tatTieng() ? "mute" : "vol")}</button></div>
+  <div class="dau"><img src="img/lumina/lion-base.webp" alt=""><h1>${[["B", "#ff4d5e"], ["é", "#ff8a1f"], [" "], ["t", "#ffc21a"], ["ô", "#22b866"], [" "], ["m", "#2f8bff"], ["à", "#8f45e8"], ["u", "#ff3f92"]].map(([c, m], i) => c === " " ? " " : `<span style="--c:${m};animation-delay:${i * .06}s">${c}</span>`).join("")}</h1></div>
+  <button class="hn" data-m="${hn[0]}"><span class="o">${oTranh(hn[0])}</span><span><small>Tranh hôm nay</small><b>${hn[1]}</b><span class="nut vang">Tô ngay ${ic("next")}</span></span><span class="tt">${["1f3a8", "1f58d", "1f31f"].map(k => `<img src="${em(k)}" alt="">`).join("")}</span></button>
+  <div class="tab">${[{t: "Tất cả", i: "1f3a8"}, ...NHOM, {t: "Phòng tranh", i: "1f5bc"}].map((x, i) => `<button data-t="${i - 1}" class="${tab === i - 1 ? "on" : ""}"><img src="${em(x.i)}" alt="">${x.t}</button>`).join("")}</div><div class="gr" id="gr"></div>`;
+  $("#tieng").onclick = () => { LS.set("azto-tieng", tatTieng() ? null : "0"); if (tatTieng()) { nhac.pause(); vox.pause(); } else nhac.play().catch(noop); $("#tieng").innerHTML = ic(tatTieng() ? "mute" : "vol"); };
+  $$("[data-t]").forEach(b => b.onclick = () => { tab = +b.dataset.t; sfx("click"); $$("[data-t]").forEach(x => x.classList.toggle("on", x === b)); luoi(); });
+  $(".hn").onclick = () => moTranh(hn[0]); luoi();
+}
+function moTranh(m) { cuon = scrollY; sfx("pop_bubble"); location.hash = m; }
+function luoi() {
+  const pt = tab === NHOM.length, L = pt ? TAT.filter(t => (nhoTam[t[0]] || {}).xong) : tab < 0 ? TAT : NHOM[tab].L; $("#gr").classList.toggle("tuong", pt);
+  $("#gr").innerHTML = L.map(([m, en, vi], i) => { const g = nhomOf(m); return `<button class="tranh" data-m="${m}" style="--b:${g.b};--d:${g.d};animation-delay:${Math.min(i, 12) * .03}s">${(nhoTam[m] || {}).xong && !pt ? `<img class="hc" src="${em("1f31f")}" alt="Đã xong">` : ""}<span class="o">${oTranh(m)}</span><b>${en}</b><small>${vi}</small></button>`; }).join("") || `<div class="trong"><img src="${em("1f5bc")}" alt="">Phòng tranh đang chờ tác phẩm đầu tiên của con. Tô xong một bức rồi bấm <b>Xong!</b> nhé.</div>`;
+  $$("#gr [data-m]").forEach(b => b.onclick = () => moTranh(b.dataset.m));
+}
+function route() { const m = decodeURIComponent(location.hash.slice(1)), t = TAT.find(x => x[0] === m); if (t) mo(t); else { kho(); scrollTo(0, cuon); } }
+addEventListener("hashchange", async () => { await luuNgay(); route(); });
 
 /* ---------- màn tô ---------- */
-const cv = $("#cv"), cx = cv.getContext("2d", {willReadFrequently: true});
-let tr = null, W = 0, H = 0, vung = null, px = null, id = null, lui = [], cong = 0, mauI = 0;
-const mauSo = h => (255 << 24 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16)) >>> 0;
-/* nạp ảnh bằng onload (decode() có lúc treo khi vừa mở trang) */
-const nap = src => new Promise((y, z) => { const i = new Image(); i.onload = () => y(i); i.onerror = z; i.src = src; });
+const cv = $("#cv"), cx = cv.getContext("2d", {willReadFrequently: true}), sv = $("#st"), sx = sv.getContext("2d");
+let tr = null, W = 0, H = 0, vung = null, bb = null, ngoai = 0, px = null, id = null, mpx = null, lui = [], cong = "do", mauI = 0, fxI = 0, coI = 1, nhanI = 0, canhI = -1, nhan = [], doiChua = false, netI = null;
 async function mo(t) {
-  $("#kho").hidden = true; $("#to").hidden = false; tr = t; vung = null; lui = []; $("#mau").hidden = true; $("#lui").disabled = true;
-  $("#ten").innerHTML = `🔊 ${t[1]}`; $("#ten").onclick = () => doc(t[0]);
-  px = null; W = 0; cx.clearRect(0, 0, cv.width, cv.height); const src = `img/to/${t[0]}.png`; let net; $("#net").src = src;
+  const g = nhomOf(t[0]); tr = t; vung = px = mpx = netI = null; W = 0; lui = []; nhan = []; doiChua = false; canhI = -1;
+  $("#kho").hidden = true; $(".troi").hidden = true; $("#mung").hidden = true; $("#to").hidden = false; $("#to").style.setProperty("--b", g.b); $("#to").style.setProperty("--d", g.d); $("#mau").hidden = true; $("#lui").disabled = true;
+  $("#ten").innerHTML = `${ic("vol")}<span>${t[1]}</span>`; $("#ten").onclick = () => doc(t[0]); chonCong("do");
+  cx.clearRect(0, 0, cv.width, cv.height); sx.clearRect(0, 0, sv.width, sv.height); const src = `img/to/${t[0]}.png?v=2`; $("#net").src = src; let net;
   try { net = await nap(src); } catch (e) { if (tr === t) noi("Chưa tải được tranh, kiểm tra mạng nhé"); return; }
   if (tr !== t) return;
-  W = cv.width = net.naturalWidth; H = cv.height = net.naturalHeight; co();
-  const g = document.createElement("canvas"); g.width = W; g.height = H; const gx = g.getContext("2d"); gx.drawImage(net, 0, 0);
-  const a = gx.getImageData(0, 0, W, H).data; chiaVung(a);
-  const cu = LS.get("azto-" + t[0]);
-  if (cu) { try { const i = await nap(cu); if (tr === t) { cx.imageSmoothingEnabled = false; cx.drawImage(i, 0, 0, W, H); } } catch (e) {} }
+  netI = net; W = cv.width = sv.width = net.naturalWidth; H = cv.height = sv.height = net.naturalHeight; co();
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const gx = c.getContext("2d", {willReadFrequently: true}); gx.drawImage(net, 0, 0); chiaVung(gx.getImageData(0, 0, W, H).data);
+  const cu = KHO.get(t[0]);
+  if (cu && cu.mau) { const u = URL.createObjectURL(cu.mau); try { const i = await nap(u); if (tr === t) cx.drawImage(i, 0, 0, W, H); } catch (e) {} URL.revokeObjectURL(u); nhan = (cu.nhan || []).map(x => ({...x})); }
   if (tr !== t) return;
-  id = cx.getImageData(0, 0, W, H); px = new Uint32Array(id.data.buffer); doc(t[0]);
+  id = cx.getImageData(0, 0, W, H); px = new Uint32Array(id.data.buffer); veNhan(); doc(t[0]);
+  nap(`img/to/m-${t[0]}.webp`).then(i => { if (tr !== t) return; gx.fillStyle = "#fff"; gx.fillRect(0, 0, W, H); gx.drawImage(i, 0, 0, W, H); mpx = new Uint32Array(gx.getImageData(0, 0, W, H).data.buffer); }).catch(noop);
 }
-/* chia tranh thành các vùng khép kín, rồi cho màu lan xuống dưới nét đen để không hở viền trắng */
+/* chia tranh thành vùng khép kín, rồi cho màu lan xuống dưới nét để không hở viền trắng */
 function chiaVung(a) {
-  const n = W * H, v = new Uint16Array(n), q = new Int32Array(n); let k = 0;
+  const n = W * H, v = new Uint16Array(n), q = new Int32Array(n), N = 110; let k = 0;
   for (let s = 0; s < n; s++) {
-    if (v[s] || a[s * 4 + 3] > 110) continue;
+    if (v[s] || a[s * 4 + 3] > N) continue;
     k++; let i = 0, j = 0; q[j++] = s; v[s] = k;
     while (i < j) { const p = q[i++], x = p % W;
-      if (x > 0 && !v[p - 1] && a[p * 4 - 1] <= 110) { v[p - 1] = k; q[j++] = p - 1; }
-      if (x < W - 1 && !v[p + 1] && a[p * 4 + 7] <= 110) { v[p + 1] = k; q[j++] = p + 1; }
-      if (p >= W && !v[p - W] && a[(p - W) * 4 + 3] <= 110) { v[p - W] = k; q[j++] = p - W; }
-      if (p < n - W && !v[p + W] && a[(p + W) * 4 + 3] <= 110) { v[p + W] = k; q[j++] = p + W; } }
+      if (x > 0 && !v[p - 1] && a[p * 4 - 1] <= N) { v[p - 1] = k; q[j++] = p - 1; }
+      if (x < W - 1 && !v[p + 1] && a[p * 4 + 7] <= N) { v[p + 1] = k; q[j++] = p + 1; }
+      if (p >= W && !v[p - W] && a[(p - W) * 4 + 3] <= N) { v[p - W] = k; q[j++] = p - W; }
+      if (p < n - W && !v[p + W] && a[(p + W) * 4 + 3] <= N) { v[p + W] = k; q[j++] = p + W; } }
   }
-  for (let r = 0; r < 14; r++) { let j = 0;
+  for (let r = 0; r < 16; r++) { let j = 0;
     for (let p = 0; p < n; p++) if (!v[p]) { const x = p % W, z = (x && v[p - 1]) || (x < W - 1 && v[p + 1]) || (p >= W && v[p - W]) || (p < n - W && v[p + W]); if (z) { q[j++] = p; q[n - j] = z; } if (2 * j > n - 4) break; }
     if (!j) break; for (let i = 0; i < j; i++) v[q[i]] = q[n - 1 - i]; }
-  vung = v;
+  bb = []; for (let i = 0; i <= k; i++) bb.push([H, 0]);
+  for (let p = 0; p < n; p++) { const b = bb[v[p]], y = p / W | 0; if (y < b[0]) b[0] = y; if (y > b[1]) b[1] = y; }
+  vung = v; ngoai = v[0];
 }
-function co() { if (!W) return; const g = $("#giay").getBoundingClientRect(), s = Math.min((g.width - 4) / W, (g.height - 4) / H); $("#khung").style.width = W * s + "px"; $("#khung").style.height = H * s + "px"; }
+function co() { if (!W) return; const g = $("#giay").getBoundingClientRect(), s = Math.min((g.width - 14) / W, (g.height - 14) / H); $("#khung").style.width = W * s + "px"; $("#khung").style.height = H * s + "px"; }
 addEventListener("resize", () => setTimeout(co, 60)); if (window.ResizeObserver) new ResizeObserver(co).observe($("#giay"));
 const toaDo = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height, W / r.width]; };
-/* chạm trúng nét thì lấy vùng gần nhất */
 function tim(x, y) { x |= 0; y |= 0; for (let r = 0; r < 16; r++) for (let k = 0; k < (r ? 12 : 1); k++) { const X = Math.round(x + r * Math.cos(k * Math.PI / 6)), Y = Math.round(y + r * Math.sin(k * Math.PI / 6)); if (X >= 0 && Y >= 0 && X < W && Y < H && vung[Y * W + X]) return vung[Y * W + X]; } return 0; }
-function nho() { lui.push(px.slice()); if (lui.length > 8) lui.shift(); $("#lui").disabled = false; }
-function dau(x, y, R, k, c) {
+
+/* ---------- chất liệu màu: hàm (x, y) → điểm ảnh ---------- */
+const pk = (r, g, b) => (255 << 24 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r)) >>> 0;
+const nh = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const O = 78, MN = {};
+function matNa(k) { if (MN[k]) return MN[k]; const c = document.createElement("canvas"); c.width = c.height = O; const g = c.getContext("2d");
+  [[O / 4, O / 4], [O * .75, O * .75]].forEach(([x, y]) => { g.beginPath();
+    if (k === "cham") g.arc(x, y, 12, 0, 7);
+    if (k === "sao") for (let i = 0; i < 10; i++) { const r = i % 2 ? 7.5 : 17, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+    if (k === "tim") { g.moveTo(x, y + 14); g.bezierCurveTo(x - 26, y - 4, x - 12, y - 20, x, y - 7); g.bezierCurveTo(x + 12, y - 20, x + 26, y - 4, x, y + 14); }
+    g.fill(); });
+  const d = g.getImageData(0, 0, O, O).data, m = new Float32Array(O * O); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255; return MN[k] = m; }
+function chat(k, hex, y0 = 0, y1 = 1000) {
+  const [r, g, b] = rgb(hex), h = Math.max(1, y1 - y0), sang = r + g + b > 690;
+  /* bóng nhẹ: trên sáng, dưới đậm → màu nhìn căng và nổi */
+  const bong = (y, f) => { const t = (y - y0) / h, a = t < .45 ? (.45 - t) * .42 : 0, d = 1 - Math.max(0, t - .55) * .3; return f((r + (255 - r) * a) * d, (g + (255 - g) * a) * d, (b + (255 - b) * a) * d); };
+  if (k === "cauvong") return (x, y) => { const t = ((x + y * .8) / 520 % 1) * 6, i = t | 0, f = t - i, C = [[255, 82, 92], [255, 160, 45], [255, 222, 60], [70, 205, 110], [60, 150, 255], [165, 95, 240], [255, 82, 92]], p = C[i], q = C[i + 1]; return pk(p[0] + (q[0] - p[0]) * f | 0, p[1] + (q[1] - p[1]) * f | 0, p[2] + (q[2] - p[2]) * f | 0); };
+  if (k === "sap") return (x, y) => { const n = nh(x >> 1, y >> 1) * .55 + nh((x + y) >> 2, (x - y) >> 5) * .45, a = n > .66 ? .5 : n > .5 ? .18 : 0, d = n < .2 ? .92 : 1; return pk((r + (255 - r) * a) * d | 0, (g + (255 - g) * a) * d | 0, (b + (255 - b) * a) * d | 0); };
+  if (k === "laplanh") return (x, y) => { const n = nh(x / 3 | 0, y / 3 | 0), a = n > .95 ? .95 : n > .86 ? .5 : n > .7 ? .2 : 0, d = n < .13 ? .8 : 1; return bong(y, (R, G, B) => pk((R + (255 - R) * a) * d | 0, (G + (255 - G) * a) * d | 0, (B + (255 - B) * a) * d | 0)); };
+  if (k !== "tron") { const m = matNa(k), T = sang ? [255, 140, 175] : [255, 255, 255]; return (x, y) => { const a = m[(y % O) * O + x % O] * .88; return bong(y, (R, G, B) => pk(R + (T[0] - R) * a | 0, G + (T[1] - G) * a | 0, B + (T[2] - B) * a | 0)); }; }
+  return (x, y) => bong(y, (R, G, B) => pk(R | 0, G | 0, B | 0));
+}
+/* ---------- cảnh nền ---------- */
+function veCanh(k, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", {willReadFrequently: true}), s = Math.max(w, h) / 1000, R = i => nh(i * 7 + 3, i * 13 + 5);
+  const nen = (...m) => { const l = g.createLinearGradient(0, 0, 0, h); m.forEach((x, i) => l.addColorStop(i / (m.length - 1), x)); g.fillStyle = l; g.fillRect(0, 0, w, h); };
+  const tron = (x, y, r, m) => { g.fillStyle = m; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const may = (x, y, z) => { [[0, 0, 44], [46, -16, 54], [98, 0, 42], [48, 12, 46]].forEach(p => tron(x + p[0] * z * s, y + p[1] * z * s, p[2] * z * s, "rgba(255,255,255,.95)")); };
+  const doi = (y, m, a) => { g.fillStyle = m; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x / w * 6.3 + a) * 26 * s); g.lineTo(w, h); g.fill(); };
+  const hoa = (x, y, r, m) => { for (let i = 0; i < 6; i++) tron(x + Math.cos(i * 1.047) * r, y + Math.sin(i * 1.047) * r, r * .62, m); tron(x, y, r * .6, "#ffd23f"); };
+  const vong = (x, y, r, d) => ["#ff5a5f", "#ff9f3a", "#ffdc45", "#55cf72", "#4aa8ff", "#a274f0"].forEach((m, i) => { g.strokeStyle = m; g.lineWidth = d + 1; g.beginPath(); g.arc(x, y, r - i * d, Math.PI, 0); g.stroke(); });
+  if (k === "troi") { nen("#4dbdff", "#b9e8ff", "#e9f8ff"); tron(w * .86, h * .1, 78 * s, "#ffe066"); may(w * .06, h * .12, 1); may(w * .56, h * .24, .8); may(w * .02, h * .42, .7); doi(h * .8, "#8ade6d", 1); doi(h * .88, "#5cc95c", 3); }
+  if (k === "bien") { nen("#59d8ff", "#1f93ea", "#1561b8"); for (let i = 0; i < 34; i++) { const x = R(i) * w, y = R(i + 50) * h * .85, r = (6 + R(i + 99) * 20) * s; tron(x, y, r, "rgba(255,255,255,.28)"); tron(x - r * .3, y - r * .3, r * .3, "rgba(255,255,255,.75)"); } g.lineCap = "round"; for (let i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? "#21b573" : "#ff7a8a"; g.lineWidth = 16 * s; g.beginPath(); const x = (i + .5) * w / 9; g.moveTo(x, h * .97); g.quadraticCurveTo(x - 32 * s, h * .88, x + 12 * s, h * (.78 + R(i) * .07)); g.stroke(); } doi(h * .93, "#ffe0a0", 2); }
+  if (k === "dem") { nen("#241a66", "#4a35a8", "#8a5fd6"); for (let i = 0; i < 90; i++) tron(R(i) * w, R(i + 200) * h, (1.5 + R(i + 9) * 4.5) * s, i % 4 ? "#fff" : "#ffe27a"); tron(w * .84, h * .13, 74 * s, "#ffe98f"); tron(w * .84 - 34 * s, h * .13 - 14 * s, 64 * s, "#2f2277"); doi(h * .9, "#1d1550", 1); }
+  if (k === "cauvong") { nen("#8fdcff", "#e8f8ff", "#fff6d8"); vong(w / 2, h * .74, Math.min(w * .58, h * .62), 34 * s); may(-20 * s, h * .76, 1.2); may(w - 150 * s, h * .76, 1.2); doi(h * .86, "#8ade6d", 0); }
+  if (k === "vuon") { nen("#ffe3f1", "#fff6cf", "#d8f7c2"); doi(h * .72, "#a5e67e", 0); doi(h * .84, "#79d267", 2); for (let i = 0; i < 26; i++) hoa(R(i) * w, h * (.74 + R(i + 31) * .24), (9 + R(i + 77) * 11) * s, ["#ff6fa5", "#ff9a3d", "#8f6bff", "#ffffff", "#ff5a5f"][i % 5]); for (let i = 0; i < 9; i++) hoa(R(i + 300) * w, R(i + 340) * h * .55, 9 * s, "#ffb3d2"); }
+  if (k === "keo") { const d = 82 * s; for (let i = -Math.ceil(h / d); i * d < w; i++) { g.fillStyle = i % 2 ? "#ffd9ea" : "#fff0f7"; g.beginPath(); g.moveTo(i * d, 0); g.lineTo((i + 1) * d, 0); g.lineTo((i + 1) * d + h, h); g.lineTo(i * d + h, h); g.fill(); } for (let i = 0; i < 44; i++) tron(R(i) * w, R(i + 60) * h, (8 + R(i + 7) * 14) * s, ["#ff7eb0", "#7fd3ff", "#ffd34d", "#9be08a", "#b99aff"][i % 5]); }
+  return c;
+}
+let canhC = {}; function canhPx(k) { const q = k + W + "x" + H; if (canhC.q !== q) canhC = {q, p: new Uint32Array(veCanh(k, W, H).getContext("2d").getImageData(0, 0, W, H).data.buffer)}; return canhC.p; }
+
+/* ---------- tô ---------- */
+function nho() { lui.push([px.slice(), JSON.stringify(nhan)]); if (lui.length > 7) lui.shift(); $("#lui").disabled = false; }
+let dang = null; // vùng đang loang màu
+function xongLoang() { if (!dang) return; const d = dang; dang = null; for (let i = 0; i < d.n; i++) { const p = d.q[i]; px[p] = d.f(p % W, p / W | 0); } cx.putImageData(id, 0, 0); luuTam(); }
+function loang(k, f, x, y) {
+  xongLoang(); let n = 0; for (let i = 0; i < vung.length; i++) if (vung[i] === k) n++;
+  const q = new Int32Array(n), D = new Float32Array(n); let j = 0, mx = 1; for (let i = 0; i < vung.length; i++) if (vung[i] === k) { q[j] = i; const d = D[j++] = Math.hypot(i % W - x, (i / W | 0) - y); if (d > mx) mx = d; }
+  dang = {q, n, f}; const me = dang, t0 = performance.now(), T = matchMedia("(prefers-reduced-motion:reduce)").matches ? 1 : 260 + Math.min(260, mx * .3); let r0 = -1;
+  const b = () => { if (dang !== me) return; const t = Math.min(1, (performance.now() - t0) / T), r = mx * (1 - (1 - t) * (1 - t)); if (t >= 1) return xongLoang();
+    for (let i = 0; i < n; i++) if (D[i] <= r && D[i] > r0) { const p = q[i]; px[p] = f(p % W, p / W | 0); } r0 = r; cx.putImageData(id, 0, 0); requestAnimationFrame(b); };
+  requestAnimationFrame(b); setTimeout(() => { if (dang === me) xongLoang(); }, T + 400);
+}
+const bangCanh = k => { const p = canhPx(k); return (x, y) => p[y * W + x]; };
+function dau(x, y, R, k, f) {
   const x0 = Math.max(0, Math.floor(x - R)), x1 = Math.min(W - 1, Math.ceil(x + R)), y0 = Math.max(0, Math.floor(y - R)), y1 = Math.min(H - 1, Math.ceil(y + R)), R2 = R * R;
-  for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) if ((X - x) ** 2 + (Y - y) ** 2 <= R2 && (!k || vung[Y * W + X] === k)) px[Y * W + X] = c;
+  for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) if ((X - x) ** 2 + (Y - y) ** 2 <= R2 && (!k || vung[Y * W + X] === k)) px[Y * W + X] = f ? f(X, Y) : 0;
   return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 }
-let net = null;
+const HA = {}; const hinh = k => HA[k] || (HA[k] = nap(em(k)).then(i => (HA[k].i = i)));
+const cs = () => Math.max(W, H) * .15;
+function veNhan(g = sx) { if (g === sx) sx.clearRect(0, 0, W, H); nhan.forEach(n => { const h = hinh(n.k); if (!h.i) { h.then(() => g === sx && veNhan()).catch(noop); return; } const s = cs() * n.s; g.save(); g.translate(n.x, n.y); g.rotate(n.r); g.drawImage(h.i, -s / 2, -s / 2, s, s); g.restore(); }); }
+const trung = (x, y) => { for (let i = nhan.length - 1; i >= 0; i--) if (Math.hypot(nhan[i].x - x, nhan[i].y - y) < cs() * .5) return i; return -1; };
+let nv = null; // nét vẽ đang kéo
 $("#khung").addEventListener("pointerdown", e => {
-  if (net || !vung || !px || (e.pointerType === "mouse" && e.button)) return; e.preventDefault();
-  const [x, y, s] = toaDo(e), k = tim(x, y); if (!k && cong !== 2) return;
-  const c = cong === 2 ? 0 : mauSo(MAU[mauI][1]); nho();
-  if (cong === 0) { for (let i = 0; i < px.length; i++) if (vung[i] === k) px[i] = c; cx.putImageData(id, 0, 0); luuTam(); return; }
-  try { $("#khung").setPointerCapture(e.pointerId); } catch (er) {}
-  net = {p: e.pointerId, x, y, k: cong === 2 ? 0 : k, c, R: (cong === 2 ? 20 : 15) * s}; ve(x, y);
+  if (nv || !vung || !px || (e.pointerType === "mouse" && e.button)) return; e.preventDefault(); xongLoang();
+  const [x, y, s] = toaDo(e), k = tim(x, y); $("#mau").hidden = true;
+  const giu = () => { try { $("#khung").setPointerCapture(e.pointerId); } catch (er) {} };
+  if (cong === "nhan" || (cong === "tay" && trung(x, y) >= 0)) { nho(); let i = trung(x, y);
+    if (cong === "tay") { nhan.splice(i, 1); veNhan(); sfx("swipe", .4); luuTam(); return; }
+    if (i < 0) { nhan.push({k: NHAN[nhanI], x, y, s: 1, r: (Math.random() - .5) * .5}); i = nhan.length - 1; sfx("boing", .4); toe(e.clientX, e.clientY, ["#ffd23f", "#ff7eb0", "#7fd3ff"]); }
+    nv = {p: e.pointerId, n: nhan[i], dx: nhan[i].x - x, dy: nhan[i].y - y}; giu(); veNhan(); return; }
+  if (!k && cong !== "tay") return;
+  const hx = MAU[mauI][1], B = bb[k] || [0, H];
+  if (cong === "do" || cong === "phep" || cong === "nen") {
+    if (cong === "nen" && canhI < 0) { noi("Con chọn một cảnh ở dưới nhé"); return; }
+    if (cong === "phep" && k !== ngoai && !mpx) { noi("Đợi một chút nhé…"); return; }
+    nho(); const m = mpx, w = W;
+    loang(k, cong === "do" ? chat(FX[fxI], hx, B[0], B[1]) : cong === "nen" ? bangCanh(CANH[canhI][0]) : k === ngoai ? bangCanh("troi") : (X, Y) => m[Y * w + X], x, y);
+    sfx(cong === "do" && fxI !== 3 ? "pop_bubble" : "ting_sparkle", .5); toe(e.clientX, e.clientY, cong === "do" && FX[fxI] !== "cauvong" ? [hx, "#fff", hx] : ["#ff5a5f", "#ffd23f", "#4aa8ff", "#55cf72"]); return; }
+  nho(); giu(); const R = [9, 16, 28][coI] * s;
+  nv = {p: e.pointerId, x, y, k: cong === "tay" ? 0 : k, R: cong === "tay" ? R * 1.3 : R, f: cong === "tay" ? null : chat(FX[fxI], hx, B[0], B[1])}; keo(x, y);
 });
-function ve(x, y) { const d = Math.hypot(x - net.x, y - net.y), n = Math.max(1, Math.ceil(d / (net.R * .35))); let a = 1e9, b = 1e9, c = 0, f = 0;
-  for (let i = 1; i <= n; i++) { const [u, v, w, h] = dau(net.x + (x - net.x) * i / n, net.y + (y - net.y) * i / n, net.R, net.k, net.c); if (w > 0 && h > 0) { a = Math.min(a, u); b = Math.min(b, v); c = Math.max(c, u + w); f = Math.max(f, v + h); } }
-  net.x = x; net.y = y; if (c > a && f > b) cx.putImageData(id, 0, 0, a, b, c - a, f - b); }
-$("#khung").addEventListener("pointermove", e => { if (!net || e.pointerId !== net.p) return; e.preventDefault(); const [x, y] = toaDo(e); ve(x, y); });
-["pointerup", "pointercancel"].forEach(t => $("#khung").addEventListener(t, e => { if (net && e.pointerId === net.p) { net = null; luuTam(); } }));
-document.addEventListener("touchmove", e => { if (tr && !e.target.closest(".dk")) e.preventDefault(); }, {passive: false});
+function keo(x, y) { const d = Math.hypot(x - nv.x, y - nv.y), n = Math.max(1, Math.ceil(d / (nv.R * .35))); let a = 1e9, b = 1e9, c = 0, f = 0;
+  for (let i = 1; i <= n; i++) { const [u, v, w, h] = dau(nv.x + (x - nv.x) * i / n, nv.y + (y - nv.y) * i / n, nv.R, nv.k, nv.f); if (w > 0 && h > 0) { a = Math.min(a, u); b = Math.min(b, v); c = Math.max(c, u + w); f = Math.max(f, v + h); } }
+  nv.x = x; nv.y = y; if (c > a && f > b) cx.putImageData(id, 0, 0, a, b, c - a, f - b); }
+$("#khung").addEventListener("pointermove", e => { if (!nv || e.pointerId !== nv.p) return; e.preventDefault(); const [x, y] = toaDo(e); if (nv.n) { nv.n.x = Math.max(0, Math.min(W, x + nv.dx)); nv.n.y = Math.max(0, Math.min(H, y + nv.dy)); veNhan(); } else keo(x, y); });
+["pointerup", "pointercancel"].forEach(t => $("#khung").addEventListener(t, e => { if (nv && e.pointerId === nv.p) { nv = null; luuTam(); } }));
+document.addEventListener("touchmove", e => { if (tr && $("#mung").hidden && !e.target.closest(".khay")) e.preventDefault(); }, {passive: false});
 ["gesturestart", "dblclick"].forEach(t => document.addEventListener(t, e => { if (tr) e.preventDefault(); }));
 
-/* lưu tranh đang tô trên máy (thu nửa cỡ cho nhẹ) */
-function luuTam() { clearTimeout(luuTam.t); luuTam.t = setTimeout(luuNgay, 500); }
-function luuNgay() { clearTimeout(luuTam.t); if (!tr || !px) return; const key = "azto-" + tr[0]; if (!px.some(p => p)) { LS.set(key, null); return; }
-  const g = document.createElement("canvas"); g.width = W >> 1; g.height = H >> 1; const gx = g.getContext("2d"); gx.imageSmoothingEnabled = false; gx.drawImage(cv, 0, 0, g.width, g.height); LS.set(key, g.toDataURL("image/png")); }
-addEventListener("pagehide", luuNgay);
-$("#ve").onclick = () => { luuNgay(); location.hash = ""; };
-$("#lui").onclick = () => { if (!lui.length || net) return; px.set(lui.pop()); cx.putImageData(id, 0, 0); $("#lui").disabled = !lui.length; luuTam(); };
-$("#xoa").onclick = () => { if (!px || net) return; const b = $("#xoa"); if (!b.dataset.h) { b.dataset.h = 1; b.textContent = "Xoá hết?"; setTimeout(() => { delete b.dataset.h; b.textContent = "🗑 Xoá"; }, 2500); return; } delete b.dataset.h; b.textContent = "🗑 Xoá"; nho(); px.fill(0); cx.putImageData(id, 0, 0); luuTam(); };
-$("#xem").onclick = () => { const m = $("#mau"); m.hidden = !m.hidden; if (!m.hidden) m.firstElementChild.src = mauGoc(tr[0]); };
-$("#luu").onclick = async () => {
-  if (!px) return; luuNgay();
-  const D = 60, F = 110, g = document.createElement("canvas"); g.width = W + D * 2; g.height = H + D * 2 + F; const x = g.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0, 0, g.width, g.height); x.drawImage(cv, D, D); x.drawImage($("#net"), D, D, W, H);
-  x.fillStyle = "#241a12"; x.textAlign = "center"; x.font = '800 54px "Baloo 2",sans-serif'; x.fillText(tr[1], g.width / 2, H + D * 2 + 30); x.fillStyle = "#e0102b"; x.font = '700 30px "Baloo 2",sans-serif'; x.fillText("AZKid · Bé tô màu", g.width / 2, H + D * 2 + 78);
-  const bl = await new Promise(r => g.toBlob(r, "image/png")), ten = `azkid-${tr[0]}.png`, f = new File([bl], ten, {type: "image/png"});
+/* ---------- lưu ---------- */
+function ghep(w, vien) { const k = w / W, h = Math.round(H * k), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.scale(k, k); g.imageSmoothingQuality = "high"; g.drawImage(cv, 0, 0); g.drawImage(netI, 0, 0); veNhan(g); return c; }
+const blob = (c, t = "image/png", q) => new Promise(r => c.toBlob(r, t, q));
+let hang = Promise.resolve();
+function luuTam() { doiChua = true; clearTimeout(luuTam.t); luuTam.t = setTimeout(luuNgay, 900); }
+function luuNgay(xong) {
+  clearTimeout(luuTam.t); if (!tr || !px || !netI || (!doiChua && !xong)) return hang; xongLoang(); clearTimeout(luuTam.t); doiChua = false;
+  const m = tr[0], trong = !nhan.length && !px.some(p => p), cu = KHO.get(m) || {}, st = nhan.map(x => ({...x})), A = trong ? null : blob(cv), B = trong ? null : blob(ghep(420), "image/jpeg", .88);
+  return hang = hang.then(async () => { if (trong) return KHO.set(m, null); const [mau, nhoA] = await Promise.all([A, B]); await KHO.set(m, {mau, nho: nhoA, nhan: st, xong: xong === true || !!cu.xong, t: Date.now()}); }).catch(noop);
+}
+addEventListener("pagehide", () => luuNgay());
+async function luuAnh() {
+  const a = ghep(W), D = 46, F = 120, c = document.createElement("canvas"); c.width = W + D * 2; c.height = H + D * 2 + F; const x = c.getContext("2d"), l = x.createLinearGradient(0, 0, c.width, c.height);
+  ["#ff5f9e", "#ff9f3a", "#ffd23f", "#4fd08a", "#4aa8ff", "#a274f0"].forEach((m, i) => l.addColorStop(i / 5, m)); x.fillStyle = l; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#fff"; x.fillRect(D - 14, D - 14, W + 28, H + 28 + F); x.drawImage(a, D, D);
+  x.textAlign = "center"; x.fillStyle = "#2b2350"; x.font = '800 62px "Baloo 2",sans-serif'; x.fillText(tr[1], c.width / 2, H + D + 62); x.fillStyle = "#ff4d5e"; x.font = '700 32px "Baloo 2",sans-serif'; x.fillText("AZKid · Bé tô màu", c.width / 2, H + D + 106);
+  const bl = await blob(c), ten = `azkid-${tr[0]}.png`, f = new File([bl], ten, {type: "image/png"});
   if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f]}); return; } catch (e) { if (e.name === "AbortError") return; } }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); noi("Đã lưu tranh ✓");
+  const A = document.createElement("a"); A.href = URL.createObjectURL(bl); A.download = ten; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(A.href), 30000);
+}
+/* ---------- xong ---------- */
+$("#xong").onclick = async () => {
+  if (!px) return; xongLoang(); if (!nhan.length && !px.some(p => p)) { noi("Con tô màu trước đã nhé!"); sfx("boing"); return; }
+  const t = tr, truoc = daXong(); await luuNgay(true); if (tr !== t) return; const n = daXong(), bac = BAC.find(b => b[0] === n && n > truoc && n), i = TAT.indexOf(t), ke = [...TAT.slice(i + 1), ...TAT.slice(0, i)].find(x => !(nhoTam[x[0]] || {}).xong) || TAT[(i + 1) % TAT.length], mu = ["#ff5a5f", "#fff", "#4aa8ff", "#55cf72", "#a274f0", "#ffd23f"];
+  $("#mung").innerHTML = `<div class="tia"></div>${Array.from({length: 26}, (_, i) => `<i class="giay" style="left:${Math.random() * 100}%;background:${mu[i % 6]};animation-delay:${-Math.random() * 3.6}s;animation-duration:${2.8 + Math.random() * 2}s"></i>`).join("")}<div class="hop"><div class="sao">${`<img src="${em("1f31f")}" alt="">`.repeat(3)}</div><h2>Tuyệt vời!</h2><div class="kh" style="margin-top:12px"><img src="${urlOf(t[0]) || ""}" alt="Tranh của con"></div><p>${bac ? `Con lên bậc <b>${bac[1]}</b>!` : `Con đã tô xong ${n}/${TAT.length} bức tranh`}</p><div class="nn"><button class="nut lam" id="m1">${ic("down")} Lưu ảnh</button><button class="nut xanh" id="m2">Tranh tiếp ${ic("next")}</button><button class="nut" id="m3">Phòng tranh</button><button class="nut" id="m4">Tô thêm</button></div></div>`;
+  $("#mung").hidden = false; sfx("tada", .55); setTimeout(() => { sfx("clap", .35); doc(`audio/${KHEN[Math.random() * 6 | 0]}.mp3`); }, 700);
+  $("#m1").onclick = luuAnh; $("#m2").onclick = () => { location.hash = ke[0]; }; $("#m3").onclick = () => { tab = NHOM.length; cuon = 0; location.hash = ""; }; $("#m4").onclick = () => { $("#mung").hidden = true; $("#mung").innerHTML = ""; };
 };
-function chonCong(i) { cong = i; [0, 1, 2].forEach(k => $("#t" + k).classList.toggle("on", k === i)); }
-[0, 1, 2].forEach(i => $("#t" + i).onclick = () => chonCong(i)); chonCong(0);
-$("#mm").innerHTML = MAU.map(([en, h, vi], i) => `<button data-c="${i}" style="background:${h}" aria-label="${en}, ${vi}"></button>`).join("");
-document.querySelectorAll("[data-c]").forEach((b, i) => b.onclick = () => { chonMau(i); if (cong === 2) chonCong(0); doc("mau-" + slug(MAU[i][0])); noi(`${MAU[i][0]} · ${MAU[i][2]}`); });
-function chonMau(i) { mauI = i; document.querySelectorAll("[data-c]").forEach((b, k) => b.classList.toggle("on", k === i)); }
-chonMau(0); route();
+/* ---------- thanh công cụ ---------- */
+$("#ve").innerHTML = ic("back"); $("#lui").innerHTML = ic("undo"); $("#xem").innerHTML = ic("eye");
+$("#ve").onclick = () => { sfx("click"); location.hash = ""; };
+$("#lui").onclick = () => { if (nv || !px) return; xongLoang(); const l = lui.pop(); if (!l) return; px.set(l[0]); nhan = JSON.parse(l[1]); cx.putImageData(id, 0, 0); veNhan(); sfx("swipe", .4); $("#lui").disabled = !lui.length; luuTam(); };
+$("#xem").onclick = () => { const m = $("#mau"); m.hidden = !m.hidden; if (!m.hidden) m.firstElementChild.src = `img/to/m-${tr[0]}.webp`; };
+$("#cc").innerHTML = CC.map(([k, i, t]) => `<button data-c="${k}"><img src="${em(i)}" alt="">${t}</button>`).join("");
+$$("[data-c]").forEach(b => b.onclick = () => { sfx("click", .4); chonCong(b.dataset.c); if (cong === "phep" || cong === "nhan") doc("cc-" + cong); });
+function chonCong(k) { cong = k; $$("[data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === k)); khay(); }
+function veFx() { $$("[data-f]").forEach((b, i) => { const c = b.firstElementChild, g = c.getContext("2d"), d = g.createImageData(60, 60), p = new Uint32Array(d.data.buffer), f = chat(FX[i], MAU[mauI][1], 0, 120), z = i === 2 ? 7 : i === 1 || i === 3 ? 1 : 2; for (let y = 0; y < 60; y++) for (let x = 0; x < 60; x++) p[y * 60 + x] = f(x * z, y * z); g.putImageData(d, 0, 0); }); }
+function khay() {
+  const K = $("#khay"); K.scrollTop = 0;
+  if (cong === "do" || cong === "but") {
+    K.innerHTML = `<div class="cuon fx">${cong === "but" ? `<button class="co" id="co" aria-label="Cỡ bút"></button>` : ""}${FX.map((f, i) => `<button data-f="${i}" class="${i === fxI ? "on" : ""}" aria-label="${TIENG[i][2]}"><canvas width="60" height="60"></canvas></button>`).join("")}</div><div class="cuon saps">${MAU.map(([en, h, vi], i) => `<button class="sap ${i === mauI ? "on" : ""}" data-s="${i}" style="--c:${h}" aria-label="${en}, ${vi}"></button>`).join("")}</div>`; veFx();
+    $$("[data-f]").forEach(b => b.onclick = () => { fxI = +b.dataset.f; $$("[data-f]").forEach(x => x.classList.toggle("on", x === b)); const t = TIENG[fxI]; if (fxI) doc(t[0]); noi(t[2]); });
+    $$("[data-s]").forEach(b => b.onclick = () => { mauI = +b.dataset.s; $$("[data-s]").forEach(x => x.classList.toggle("on", x === b)); if (FX[fxI] === "cauvong") { fxI = 0; $$("[data-f]").forEach((x, i) => x.classList.toggle("on", !i)); } veFx(); doc("mau-" + slug(MAU[mauI][0])); noi(`${MAU[mauI][0]} · ${MAU[mauI][2]}`); });
+    if (cong === "but") coBut();
+  } else if (cong === "nhan") {
+    K.innerHTML = `<div class="cuon nhans">${NHAN.map((k, i) => `<button data-n="${i}" class="${i === nhanI ? "on" : ""}" aria-label="Nhãn dán ${i + 1}"><img src="${em(k)}" alt=""></button>`).join("")}</div>`; hinh(NHAN[nhanI]).catch(noop);
+    $$("[data-n]").forEach(b => b.onclick = () => { nhanI = +b.dataset.n; hinh(NHAN[nhanI]).catch(noop); sfx("pop_bubble", .4); $$("[data-n]").forEach(x => x.classList.toggle("on", x === b)); noi("Chạm vào tranh để dán"); });
+  } else if (cong === "nen") {
+    K.innerHTML = `<div class="cuon canh">${CANH.map(([k, t], i) => `<button data-h="${i}" class="${i === canhI ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    $$("[data-h]").forEach(b => { b.prepend(veCanh(CANH[+b.dataset.h][0], 208, 164)); b.onclick = () => { if (!px) return; canhI = +b.dataset.h; $$("[data-h]").forEach(x => x.classList.toggle("on", x === b)); xongLoang(); nho(); loang(ngoai, bangCanh(CANH[canhI][0]), W / 2, H); sfx("ting_sparkle", .5); }; });
+  } else if (cong === "phep") K.innerHTML = `<div class="goi"><img src="${em("2728")}" alt=""><p>Chạm vào từng phần của tranh, màu thật sẽ hiện ra như phép màu!</p></div>`;
+  else { K.innerHTML = `<div class="goi"><button class="nut" id="co"></button><button class="nut do" id="xoa">Xoá hết</button></div>`; coBut();
+    $("#xoa").onclick = () => { if (!px || nv) return; const b = $("#xoa"); if (!b.dataset.h) { b.dataset.h = 1; b.textContent = "Bấm lần nữa"; setTimeout(() => { delete b.dataset.h; b.textContent = "Xoá hết"; }, 2500); return; } xongLoang(); nho(); px.fill(0); nhan = []; cx.putImageData(id, 0, 0); veNhan(); sfx("swipe"); luuTam(); delete b.dataset.h; b.textContent = "Xoá hết"; }; }
+}
+function coBut() { const b = $("#co"), v = () => { const d = [9, 15, 24][coI]; b.innerHTML = `<i style="width:${d}px;height:${d}px;display:block;border-radius:50%;background:var(--ink)"></i>${["Nhỏ", "Vừa", "To"][coI]}`; }; v(); b.onclick = () => { coI = (coI + 1) % 3; v(); sfx("click", .4); }; }
+/* ---------- mở ---------- */
+(async () => { await Promise.race([KHO.all(), new Promise(r => setTimeout(r, 1500))]);
+  /* chuyển tranh tô ở bản 1 (localStorage) sang kho mới */
+  for (const t of TAT) { const c = LS.get("azto-" + t[0]); if (c) { try { if (!KHO.get(t[0])) { const b = await (await fetch(c)).blob(); await KHO.set(t[0], {mau: b, nhan: [], xong: false, t: 0}); } LS.set("azto-" + t[0], null); } catch (e) {} } }
+  route(); })();
 </script>
 </body>
 </html>
